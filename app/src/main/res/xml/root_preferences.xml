@@ -364,6 +364,12 @@
             app:useSimpleSummaryProvider="true" />
 
         <ListPreference
+            app:key="subtitleTextOpacity"
+            app:persistent="false"
+            app:title="@string/pref_subtitle_text_opacity"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
             app:key="subtitleTextBackground"
             app:defaultValue="TRANSPARENT"
             app:entries="@array/subtitle_background_entries"

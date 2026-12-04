@@ -35,6 +35,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.obsez.android.lib.filechooser.ChooserDialog;
+import com.brouken.player.osd.subtitle.SubtitleBackground;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -1304,6 +1305,9 @@ public class SettingsActivity extends AppCompatActivity {
             }
 
             setUpSubtitleFontPreferences();
+            setUpSubtitleOpacityPreference(Prefs.PREF_KEY_SUBTITLE_TEXT_OPACITY, false);
+            setUpSubtitleOpacityPreference(Prefs.PREF_KEY_SUBTITLE_TEXT_BACKGROUND, true);
+            setUpSubtitleOpacityPreference(Prefs.PREF_KEY_SUBTITLE_WINDOW_BACKGROUND, true);
         }
 
         private void openSubPage(final androidx.fragment.app.Fragment page, final CharSequence title) {
@@ -1477,7 +1481,7 @@ public class SettingsActivity extends AppCompatActivity {
             CharSequence[] entries = new CharSequence[fonts.length];
             CharSequence[] values = new CharSequence[fonts.length];
             for (int i = 0; i < fonts.length; i++) {
-                entries[i] = getString(fonts[i].label);
+                entries[i] = getString(fonts[i].label());
                 values[i] = fonts[i].name();
             }
             subtitleFont.setEntries(entries);
@@ -1519,6 +1523,39 @@ public class SettingsActivity extends AppCompatActivity {
                 }
                 return true;
             });
+        }
+
+        private void setUpSubtitleOpacityPreference(String key, boolean background) {
+            ListPreference preference = findPreference(key);
+            if (preference == null) {
+                return;
+            }
+            int steps = SubtitleBackground.OPACITY_CHOICES;
+            CharSequence[] entries = new CharSequence[steps + (background ? 1 : 0)];
+            CharSequence[] values = new CharSequence[entries.length];
+            Locale locale = getResources().getConfiguration().getLocales().get(0);
+            for (int i = 0; i < steps; i++) {
+                int percent = i * SubtitleBackground.STEP;
+                entries[i] = SubtitleBackground.percentLabel(percent, locale);
+                values[i] = background ? SubtitleBackground.storedOpacity(percent) : Integer.toString(percent);
+            }
+            if (background) {
+                entries[steps] = getString(R.string.pref_subtitle_background_original);
+                values[steps] = SubtitleBackground.ORIGINAL.name();
+            }
+            preference.setEntries(entries);
+            preference.setEntryValues(values);
+            SharedPreferences preferences = getPreferenceManager().getSharedPreferences();
+            if (background) {
+                preference.setValue(SubtitleBackground.storedOpacity(
+                        SubtitleBackground.opacity(preferences.getString(key, null))));
+            } else {
+                preference.setValue(Integer.toString(SubtitleBackground.snapOpacity(preferences.getInt(key, 100))));
+                preference.setOnPreferenceChangeListener((changed, value) -> {
+                    preferences.edit().putInt(key, Integer.parseInt(value.toString())).apply();
+                    return true;
+                });
+            }
         }
 
         private boolean useTvFontChooser() {

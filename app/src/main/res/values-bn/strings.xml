@@ -22,4 +22,9 @@
     <string name="pref_subtitle_background_translucent">আধা-স্বচ্ছ কালো</string>
     <string name="pref_subtitle_background_opaque">অস্বচ্ছ কালো</string>
     <string name="pref_subtitle_background_original">সিস্টেমের বা সাবটাইটেলের মূল শৈলী</string>
+    <string name="osd_subtitle_font_family">ফন্ট পরিবার</string>
+    <string name="osd_subtitle_typeface_title">ফন্টের পুরুত্ব</string>
+    <string name="pref_subtitle_text_opacity">লেখার অস্বচ্ছতা</string>
+    <string name="pref_subtitle_text_background_opacity">লেখার পটভূমির অস্বচ্ছতা</string>
+    <string name="pref_subtitle_window_background_opacity">উইন্ডোর পটভূমির অস্বচ্ছতা</string>
 </resources>

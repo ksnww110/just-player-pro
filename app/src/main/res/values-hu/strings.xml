@@ -26,4 +26,9 @@
     <string name="pref_subtitle_background_translucent">Félig átlátszó fekete</string>
     <string name="pref_subtitle_background_opaque">Átlátszatlan fekete</string>
     <string name="pref_subtitle_background_original">A rendszer vagy a felirat eredeti stílusa</string>
+    <string name="osd_subtitle_font_family">Betűtípuscsalád</string>
+    <string name="osd_subtitle_typeface_title">Betűvastagság</string>
+    <string name="pref_subtitle_text_opacity">Szöveg fedettsége</string>
+    <string name="pref_subtitle_text_background_opacity">Szövegháttér fedettsége</string>
+    <string name="pref_subtitle_window_background_opacity">Ablakháttér fedettsége</string>
 </resources>

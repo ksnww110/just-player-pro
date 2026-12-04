@@ -398,6 +398,9 @@ URL, відкриті через мережу, запам’ятовуються
     <string name="pref_subtitle_background_translucent">Напівпрозоре чорне</string>
     <string name="pref_subtitle_background_opaque">Непрозоре чорне</string>
     <string name="pref_subtitle_background_original">Системний або початковий стиль субтитрів</string>
+    <string name="pref_subtitle_text_opacity">Непрозорість тексту</string>
+    <string name="pref_subtitle_text_background_opacity">Непрозорість тла тексту</string>
+    <string name="pref_subtitle_window_background_opacity">Непрозорість тла вікна</string>
     <string name="pref_choose_custom_font">Вибрати шрифт</string>
     <string name="pref_custom_subtitle_font_not_set">Свій шрифт не вибрано</string>
     <string name="pref_custom_subtitle_font_failed">Не вдається завантажити цей шрифт.</string>
@@ -433,7 +436,8 @@ URL, відкриті через мережу, запам’ятовуються
     <string name="osd_subtitle_edge_type_outline_shadow">Контур і тінь</string>
     <string name="osd_subtitle_edge_type_raised">Опуклий</string>
     <string name="osd_subtitle_edge_type_depressed">Вдавлений</string>
-    <string name="osd_subtitle_typeface_title">Шрифт</string>
+    <string name="osd_subtitle_font_family">Родина шрифтів</string>
+    <string name="osd_subtitle_typeface_title">Товщина шрифту</string>
     <string name="osd_subtitle_typeface_regular">Звичайний</string>
     <string name="osd_subtitle_typeface_medium">Середній</string>
     <string name="osd_subtitle_typeface_bold">Жирний</string>

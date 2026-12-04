@@ -57,6 +57,11 @@
     <string name="pref_subtitle_background_translucent">Poolläbipaistev must</string>
     <string name="pref_subtitle_background_opaque">Läbipaistmatu must</string>
     <string name="pref_subtitle_background_original">Süsteemi või subtiitrite algne stiil</string>
+    <string name="osd_subtitle_font_family">Fondipere</string>
+    <string name="osd_subtitle_typeface_title">Fondi paksus</string>
+    <string name="pref_subtitle_text_opacity">Teksti läbipaistmatus</string>
+    <string name="pref_subtitle_text_background_opacity">Teksti tausta läbipaistmatus</string>
+    <string name="pref_subtitle_window_background_opacity">Akna tausta läbipaistmatus</string>
     <string name="pref_dangerous_warning">Eelistuste muutmine sellest kategoorias võib korralikult toimiva taasesituse katki teha</string>
     <string name="pref_decoder_priority_prefer_device">Eelista nutiseadme dekoodereid (vaikimisi valik)</string>
     <string name="osd_subtitle_embedded_styles_title">Failis leiduvad subtiitrid</string>

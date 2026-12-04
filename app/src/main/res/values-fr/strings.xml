@@ -392,6 +392,9 @@ Les URL ouvertes via le réseau sont mémorisées pour que vous puissiez y reven
     <string name="pref_subtitle_background_translucent">Noir semi-transparent</string>
     <string name="pref_subtitle_background_opaque">Noir opaque</string>
     <string name="pref_subtitle_background_original">Style du système ou des sous-titres d’origine</string>
+    <string name="pref_subtitle_text_opacity">Opacité du texte</string>
+    <string name="pref_subtitle_text_background_opacity">Opacité du fond du texte</string>
+    <string name="pref_subtitle_window_background_opacity">Opacité du fond de la fenêtre</string>
     <string name="pref_choose_custom_font">Choisir la police</string>
     <string name="pref_custom_subtitle_font_not_set">Aucune police personnalisée</string>
     <string name="pref_custom_subtitle_font_failed">Impossible de charger cette police.</string>
@@ -427,7 +430,8 @@ Les URL ouvertes via le réseau sont mémorisées pour que vous puissiez y reven
     <string name="osd_subtitle_edge_type_outline_shadow">Contour et ombre</string>
     <string name="osd_subtitle_edge_type_raised">En relief</string>
     <string name="osd_subtitle_edge_type_depressed">En creux</string>
-    <string name="osd_subtitle_typeface_title">Police</string>
+    <string name="osd_subtitle_font_family">Famille de police</string>
+    <string name="osd_subtitle_typeface_title">Graisse de la police</string>
     <string name="osd_subtitle_typeface_regular">Normal</string>
     <string name="osd_subtitle_typeface_medium">Moyen</string>
     <string name="osd_subtitle_typeface_bold">Gras</string>

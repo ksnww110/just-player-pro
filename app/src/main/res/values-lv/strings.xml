@@ -27,4 +27,9 @@
     <string name="pref_subtitle_background_translucent">Daļēji caurspīdīgs melns</string>
     <string name="pref_subtitle_background_opaque">Necaurspīdīgs melns</string>
     <string name="pref_subtitle_background_original">Sistēmas vai subtitru sākotnējais stils</string>
+    <string name="osd_subtitle_font_family">Fontu saime</string>
+    <string name="osd_subtitle_typeface_title">Fonta biezums</string>
+    <string name="pref_subtitle_text_opacity">Teksta necaurspīdīgums</string>
+    <string name="pref_subtitle_text_background_opacity">Teksta fona necaurspīdīgums</string>
+    <string name="pref_subtitle_window_background_opacity">Loga fona necaurspīdīgums</string>
 </resources>

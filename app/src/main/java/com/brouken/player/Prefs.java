@@ -37,6 +37,7 @@ public class Prefs {
     private static final String PREF_KEY_BRIGHTNESS = "brightness";
     // 0 to 100 from 5.1.0; the old key held 0 to 30 on a curve
     private static final String PREF_KEY_BRIGHTNESS_PERCENT = "brightnessPercent";
+    private static final String PREF_KEY_BRIGHTNESS_FRACTION = "brightnessFraction";
     private static final String PREF_KEY_FIRST_RUN = "firstRun";
     private static final String PREF_KEY_SUBTITLE_URI = "subtitleUri";
     private static final String PREF_KEY_SUBTITLE_URIS = "subtitleUris";
@@ -77,6 +78,7 @@ public class Prefs {
     static final String PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED = "subtitleCustomFontEnabled";
     static final String PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME = "subtitleCustomFontName";
     static final String PREF_KEY_SUBTITLE_COLOR = "subtitleColor";
+    static final String PREF_KEY_SUBTITLE_TEXT_OPACITY = "subtitleTextOpacity";
     static final String PREF_KEY_SUBTITLE_TEXT_BACKGROUND = "subtitleTextBackground";
     static final String PREF_KEY_SUBTITLE_WINDOW_BACKGROUND = "subtitleWindowBackground";
     private static final String PREF_KEY_SUBTITLE_DELAY_MAP = "subtitleDelayMap";
@@ -110,7 +112,7 @@ public class Prefs {
     public String subtitleTrackId;
     public String audioTrackId;
 
-    public int brightness = -1;
+    public float brightness = -1f;
     public boolean firstRun = true;
     public boolean askScope = true;
     public boolean autoPiP = false;
@@ -176,11 +178,14 @@ public class Prefs {
             mediaUri = Uri.parse(mSharedPreferences.getString(PREF_KEY_MEDIA_URI, null));
         if (mSharedPreferences.contains(PREF_KEY_MEDIA_TYPE))
             mediaType = mSharedPreferences.getString(PREF_KEY_MEDIA_TYPE, null);
-        if (mSharedPreferences.contains(PREF_KEY_BRIGHTNESS_PERCENT)) {
-            brightness = mSharedPreferences.getInt(PREF_KEY_BRIGHTNESS_PERCENT, brightness);
+        if (mSharedPreferences.contains(PREF_KEY_BRIGHTNESS_FRACTION)) {
+            brightness = mSharedPreferences.getFloat(PREF_KEY_BRIGHTNESS_FRACTION, -1f);
+        } else if (mSharedPreferences.contains(PREF_KEY_BRIGHTNESS_PERCENT)) {
+            int previous = mSharedPreferences.getInt(PREF_KEY_BRIGHTNESS_PERCENT, -1);
+            brightness = previous < 0 ? -1f : previous / 100f;
         } else {
             final int old = mSharedPreferences.getInt(PREF_KEY_BRIGHTNESS, -1);
-            brightness = old < 0 ? -1 : BrightnessControl.fromOldLevel(old);
+            brightness = old < 0 ? -1f : BrightnessControl.fromOldLevel(old) / 100f;
         }
         firstRun = mSharedPreferences.getBoolean(PREF_KEY_FIRST_RUN, firstRun);
         if (mSharedPreferences.contains(PREF_KEY_SUBTITLE_URI))
@@ -418,11 +423,13 @@ public class Prefs {
         return position >= duration - Math.min(FINISHED_MS, duration / 2);
     }
 
-    public void updateBrightness(final int brightness) {
-        if (brightness >= -1) {
+    public void updateBrightness(final float brightness) {
+        if (this.brightness != brightness) {
             this.brightness = brightness;
             final SharedPreferences.Editor sharedPreferencesEditor = mSharedPreferences.edit();
-            sharedPreferencesEditor.putInt(PREF_KEY_BRIGHTNESS_PERCENT, brightness);
+            sharedPreferencesEditor.putFloat(PREF_KEY_BRIGHTNESS_FRACTION, brightness);
+            sharedPreferencesEditor.putInt(PREF_KEY_BRIGHTNESS_PERCENT,
+                    brightness < 0f ? -1 : Math.round(brightness * 100f));
             sharedPreferencesEditor.apply();
         }
     }
@@ -1250,16 +1257,36 @@ public class Prefs {
                 SUBTITLE_CUSTOM_FONT_FILE_NAME);
     }
 
-    public SubtitleBackground subtitleTextBackground() {
-        return valueOfEnum(SubtitleBackground.class,
-                mSharedPreferences.getString(PREF_KEY_SUBTITLE_TEXT_BACKGROUND, null),
-                SubtitleBackground.TRANSPARENT);
+    public int subtitleTextOpacity() {
+        return SubtitleBackground.snapOpacity(mSharedPreferences.getInt(PREF_KEY_SUBTITLE_TEXT_OPACITY, 100));
     }
 
-    public SubtitleBackground subtitleWindowBackground() {
-        return valueOfEnum(SubtitleBackground.class,
-                mSharedPreferences.getString(PREF_KEY_SUBTITLE_WINDOW_BACKGROUND, null),
-                SubtitleBackground.TRANSPARENT);
+    public SubtitleFont subtitleFont() {
+        return SubtitleFont.selected(mSharedPreferences);
+    }
+
+    public void updateSubtitleFont(SubtitleFont font) {
+        subtitleCustomFontEnabled = font == SubtitleFont.IMPORTED;
+        SharedPreferences.Editor editor = mSharedPreferences.edit();
+        font.writeTo(editor);
+        editor.apply();
+    }
+
+    public void updateSubtitleTextOpacity(int opacity) {
+        mSharedPreferences.edit().putInt(PREF_KEY_SUBTITLE_TEXT_OPACITY, opacity).apply();
+    }
+
+    public int subtitleBackgroundOpacity(boolean window) {
+        return SubtitleBackground.opacity(mSharedPreferences.getString(subtitleBackgroundKey(window), null));
+    }
+
+    public void updateSubtitleBackgroundOpacity(boolean window, int opacity) {
+        mSharedPreferences.edit().putString(subtitleBackgroundKey(window),
+                SubtitleBackground.storedOpacity(opacity)).apply();
+    }
+
+    private static String subtitleBackgroundKey(boolean window) {
+        return window ? PREF_KEY_SUBTITLE_WINDOW_BACKGROUND : PREF_KEY_SUBTITLE_TEXT_BACKGROUND;
     }
 
     public void updateSubtitleStyleEmbedded(final boolean subtitleStyleEmbedded) {

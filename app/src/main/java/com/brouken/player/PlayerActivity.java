@@ -180,11 +180,6 @@ public class PlayerActivity extends Activity {
     private ExoPlaybackException errorToShow;
     public static int boostLevel = 0;
 
-    // swipe volume 0-100, finer than the device's steps; -1 until read
-    public static int volumeFinePercent = -1;
-
-    // gain 0-1 within the device step at or above the target; see applyEngineVolume
-    public static float fineVolume = 1f;
     private boolean isScaling = false;
     private boolean isScaleStarting = false;
     private float scaleFactor = 1.0f;
@@ -954,7 +949,7 @@ public class PlayerActivity extends Activity {
 
         mBrightnessControl = new BrightnessControl(this);
         if (mPrefs.brightness >= 0) {
-            mBrightnessControl.setLevel(mPrefs.brightness);
+            mBrightnessControl.setOverride(mPrefs.brightness);
         }
         playerView.setBrightnessControl(mBrightnessControl);
 
@@ -2896,7 +2891,7 @@ public class PlayerActivity extends Activity {
 
     private void savePlayer() {
         if (ownsPlayer()) {
-            mPrefs.updateBrightness(mBrightnessControl.currentBrightnessLevel);
+            saveWindowBrightness();
             mPrefs.updateOrientation();
 
             // nothing loaded yet while a website link is looked up
@@ -4995,13 +4990,19 @@ public class PlayerActivity extends Activity {
     }
 
     public int brightnessLevel() {
-        return mBrightnessControl == null ? -1 : mBrightnessControl.currentBrightnessLevel;
+        return mBrightnessControl == null ? -1 : mBrightnessControl.level();
     }
 
     public void setBrightnessLevel(final int level) {
         if (mBrightnessControl != null) {
             mBrightnessControl.setLevel(level);
-            mPrefs.updateBrightness(level);
+            saveWindowBrightness();
+        }
+    }
+
+    void saveWindowBrightness() {
+        if (mBrightnessControl != null) {
+            mPrefs.updateBrightness(mBrightnessControl.override());
         }
     }
 
@@ -5661,21 +5662,13 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    // mpv has one volume property, so fine volume and both boosts multiply here
-    static void applyEngineVolume() {
-        if (player == null) {
-            return;
-        }
+    static void applyBoostLevel() {
         if (player instanceof com.brouken.player.mpv.MpvPlayer) {
             ((com.brouken.player.mpv.MpvPlayer) player)
                     .setFullVolumePercent(Utils.boostedPercent() * (boostAlways ? 1.5f : 1f));
+            return;
         }
-        player.setVolume(fineVolume);
-    }
-
-    static void applyBoostLevel() {
-        applyEngineVolume();
-        if (player instanceof com.brouken.player.mpv.MpvPlayer || loudnessEnhancer == null) {
+        if (loudnessEnhancer == null) {
             return;
         }
         volumeHandler.removeCallbacks(applyGain);
@@ -5702,7 +5695,7 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    // a swiped boost applies only while the device is still at full volume
+    // the manual boost applies only while the device is still at full volume
     private void applyVolumeBoost() {
         boostAlways = mPrefs.volumeBoost;
         if (boostLevel > 0 && !Utils.isVolumeMax(mAudioManager)) {
@@ -5710,7 +5703,7 @@ public class PlayerActivity extends Activity {
         }
         applyBoostLevel();
         if (BuildConfig.DEBUG) {
-            Utils.log("Volume boost: always " + boostAlways + ", swiped " + boostLevel);
+            Utils.log("Volume boost: always " + boostAlways + ", manual " + boostLevel);
         }
     }
 
@@ -7939,6 +7932,7 @@ public class PlayerActivity extends Activity {
             case Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED:
             case Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME:
             case Prefs.PREF_KEY_SUBTITLE_COLOR:
+            case Prefs.PREF_KEY_SUBTITLE_TEXT_OPACITY:
             case Prefs.PREF_KEY_SUBTITLE_TEXT_BACKGROUND:
             case Prefs.PREF_KEY_SUBTITLE_WINDOW_BACKGROUND:
                 updateSubtitleStyle(PlayerActivity.this);

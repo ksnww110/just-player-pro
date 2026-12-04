@@ -1,5 +1,6 @@
 package com.brouken.player;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -7,9 +8,11 @@ import android.media.AudioManager;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.GestureDetector;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -33,7 +36,6 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     private final GestureDetectorCompat mDetector;
 
     private Orientation gestureOrientation = Orientation.UNKNOWN;
-    private float gestureScrollY = 0f;
     private float gestureScrollX = 0f;
     private boolean handleTouch;
     private long seekStart;
@@ -41,8 +43,17 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
     private long seekMax;
     private long seekLastPosition;
     public boolean seekProgress;
-    private boolean canBoostVolume = false;
-    private boolean canSetAutoBrightness = false;
+    private static final float VERTICAL_SENSITIVITY = 1.25f;
+    private static final float RESTORE_AUTO_THRESHOLD = 0.06f;
+    private final GestureLevelView gestureLevel;
+    private final GestureVolume gestureVolume;
+    private boolean adjustingLevel;
+    private boolean adjustingBrightness;
+    private boolean startedAtMinimumBrightness;
+    private float gestureStartY;
+    private float lastGestureY;
+    private float levelTarget;
+    private float gestureHeight;
 
     private final float IGNORE_BORDER = Utils.dpToPx(24);
     private final float SCROLL_STEP = Utils.dpToPx(16);
@@ -70,7 +81,6 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         keySeekStart = -1;
     };
 
-    private final AudioManager mAudioManager;
     private BrightnessControl brightnessControl;
 
     private final TextView exoErrorMessage;
@@ -93,12 +103,16 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
         mDetector = new GestureDetectorCompat(context, this);
         cueModifier = new CueModifier(getContext());
 
-        mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-
         exoErrorMessage = findViewById(R.id.exo_error_message);
         exoProgress = findViewById(R.id.exo_progress);
 
         mScaleDetector = new ScaleGestureDetector(context, this);
+        gestureLevel = new GestureLevelView(context);
+        gestureVolume = new GestureVolume(context.getSystemService(AudioManager.class), gestureLevel);
+        FrameLayout.LayoutParams levelParams = new FrameLayout.LayoutParams(
+                Utils.dpToPx(54), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT);
+        levelParams.leftMargin = levelParams.rightMargin = Utils.dpToPx(12);
+        addView(gestureLevel, levelParams);
 
         // on TV the click never arrives; the activity's key handling unlocks there
         exoErrorMessage.setOnClickListener(v -> {
@@ -140,6 +154,9 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             PlayerActivity.restoreControllerTimeout = false;
         }
 
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            gestureOrientation = Orientation.UNKNOWN;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && gestureOrientation == Orientation.UNKNOWN)
             mScaleDetector.onTouchEvent(ev);
 
@@ -153,8 +170,22 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
                     handleTouch = true;
                 }
                 break;
+            case MotionEvent.ACTION_MOVE:
+                if (PlayerActivity.locked) {
+                    finishVerticalGesture();
+                } else if (adjustingLevel && ev.getPointerCount() == 1) {
+                    updateVerticalGesture(ev.getY());
+                }
+                break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                finishVerticalGesture();
+                break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (adjustingLevel && !PlayerActivity.locked && ev.getActionMasked() == MotionEvent.ACTION_UP) {
+                    updateVerticalGesture(ev.getY());
+                }
+                finishVerticalGesture();
                 endSpeedBoost();
                 if (handleTouch) {
                     if (gestureOrientation == Orientation.HORIZONTAL) {
@@ -191,7 +222,6 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
     @Override
     public boolean onDown(MotionEvent motionEvent) {
-        gestureScrollY = 0;
         gestureScrollX = 0;
         gestureOrientation = Orientation.UNKNOWN;
         isHandledLongPress = false;
@@ -237,17 +267,23 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
 
     @Override
     public boolean onScroll(MotionEvent motionEvent, MotionEvent motionEvent1, float distanceX, float distanceY) {
-        if (mScaleDetector.isInProgress() || PlayerActivity.player == null || PlayerActivity.locked)
+        if (mScaleDetector.isInProgress() || PlayerActivity.player == null || PlayerActivity.locked
+                || motionEvent == null || motionEvent1.getPointerCount() != 1) {
             return false;
+        }
 
         if (motionEvent.getY() < IGNORE_BORDER || motionEvent.getX() < IGNORE_BORDER ||
                 motionEvent.getY() > getHeight() - IGNORE_BORDER || motionEvent.getX() > getWidth() - IGNORE_BORDER)
             return false;
 
-        if (gestureScrollY == 0 || gestureScrollX == 0) {
-            gestureScrollY = 0.0001f;
-            gestureScrollX = 0.0001f;
-            return false;
+        if (gestureOrientation == Orientation.UNKNOWN) {
+            float x = motionEvent.getX() - motionEvent1.getX();
+            float y = motionEvent.getY() - motionEvent1.getY();
+            if (Math.abs(y) > Math.abs(x)) {
+                gestureOrientation = Orientation.VERTICAL;
+                startVerticalGesture(motionEvent, motionEvent1);
+                return true;
+            }
         }
 
         if (gestureOrientation == Orientation.HORIZONTAL || gestureOrientation == Orientation.UNKNOWN) {
@@ -307,30 +343,88 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             }
         }
 
-        // left side brightness, right side volume
-        if (gestureOrientation == Orientation.VERTICAL || gestureOrientation == Orientation.UNKNOWN) {
-            gestureScrollY += distanceY;
-            if (Math.abs(gestureScrollY) > SCROLL_STEP) {
-                if (gestureOrientation == Orientation.UNKNOWN) {
-                    canBoostVolume = Utils.isVolumeMax(mAudioManager);
-                    canSetAutoBrightness = brightnessControl.currentBrightnessLevel <= 0;
-                }
-                gestureOrientation = Orientation.VERTICAL;
-
-                // a fast swipe moves further, up to four points for one move
-                final int steps = Math.max(1, Math.min(4,
-                        Math.round(Math.abs(Utils.pxToDp(distanceY)) / 6f)));
-                if (motionEvent.getX() < (float)(getWidth() / 2)) {
-                    brightnessControl.changeBrightness(this, gestureScrollY > 0, canSetAutoBrightness, steps);
-                } else {
-                    Utils.adjustVolumeFine(getContext(), mAudioManager, this, gestureScrollY > 0, canBoostVolume, steps);
-                }
-
-                gestureScrollY = 0.0001f;
-            }
-        }
-
         return true;
+    }
+
+    @SuppressLint("RtlHardcoded")
+    private void startVerticalGesture(MotionEvent start, MotionEvent move) {
+        boolean brightness = start.getX() < getWidth() / 2f;
+        if (brightness && (brightnessControl == null || !brightnessControl.supportsTouchAdjustment())) {
+            return;
+        }
+        gestureVolume.stopSync();
+        adjustingBrightness = brightness;
+        adjustingLevel = true;
+        gestureStartY = lastGestureY = start.getY();
+        gestureHeight = Math.max(1f, getHeight() - 2f * IGNORE_BORDER);
+        if (brightness) {
+            levelTarget = brightnessControl.current();
+            startedAtMinimumBrightness = brightnessControl.override() == 0f;
+            gestureLevel.update(levelTarget, levelTarget);
+        } else {
+            gestureVolume.start();
+        }
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) gestureLevel.getLayoutParams();
+        int gravity = brightness ? Gravity.LEFT : Gravity.RIGHT;
+        if (params.gravity != gravity) {
+            params.gravity = gravity;
+            gestureLevel.setLayoutParams(params);
+        }
+        clearIcon();
+        setCustomErrorMessage(null);
+        gestureLevel.show(brightness);
+        updateVerticalGesture(move.getY());
+    }
+
+    private void updateVerticalGesture(float y) {
+        float delta = verticalGestureDelta(lastGestureY, y, gestureHeight);
+        lastGestureY = y;
+        if (!adjustingBrightness) {
+            gestureVolume.adjust(delta);
+            return;
+        }
+        if (startedAtMinimumBrightness && y - gestureStartY > gestureHeight * RESTORE_AUTO_THRESHOLD) {
+            brightnessControl.setLevel(-1);
+            float automatic = brightnessControl.current();
+            gestureLevel.update(automatic, automatic);
+            finishVerticalGesture();
+            return;
+        }
+        if (delta > 0f) {
+            startedAtMinimumBrightness = false;
+        }
+        levelTarget = clampLevel(levelTarget + delta);
+        brightnessControl.setOverride(levelTarget);
+        gestureLevel.update(levelTarget, levelTarget);
+    }
+
+    private void finishVerticalGesture() {
+        if (!adjustingLevel) {
+            return;
+        }
+        adjustingLevel = false;
+        if (adjustingBrightness) {
+            if (getContext() instanceof PlayerActivity) {
+                ((PlayerActivity) getContext()).saveWindowBrightness();
+            }
+        } else {
+            gestureVolume.finish();
+        }
+        gestureLevel.finish();
+    }
+
+    static float clampLevel(float level) {
+        return Math.max(0f, Math.min(1f, level));
+    }
+
+    static float verticalGestureDelta(float previousY, float y, float height) {
+        return (previousY - y) / height * VERTICAL_SENSITIVITY;
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        gestureVolume.stopSync();
+        super.onDetachedFromWindow();
     }
 
     // one-finger hold plays at 2x, two-finger hold locks; either one unlocks
@@ -497,14 +591,6 @@ public class CustomPlayerView extends PlayerView implements GestureDetector.OnGe
             exoErrorMessage.getBackground().setTint(Color.RED);
         else
             exoErrorMessage.getBackground().setTintList(null);
-    }
-
-    public void setIconBrightness() {
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_medium_24, 0, 0, 0);
-    }
-
-    public void setIconBrightnessAuto() {
-        exoErrorMessage.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_brightness_auto_24dp, 0, 0, 0);
     }
 
     public void setIconLock(boolean locked) {

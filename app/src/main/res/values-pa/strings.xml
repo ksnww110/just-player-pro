@@ -59,5 +59,10 @@
     <string name="pref_subtitle_background_translucent">ਅਰਧ-ਪਾਰਦਰਸ਼ੀ ਕਾਲਾ</string>
     <string name="pref_subtitle_background_opaque">ਅਪਾਰਦਰਸ਼ੀ ਕਾਲਾ</string>
     <string name="pref_subtitle_background_original">ਸਿਸਟਮ ਜਾਂ ਸਬਟਾਈਟਲ ਦੀ ਮੂਲ ਸ਼ੈਲੀ</string>
+    <string name="osd_subtitle_font_family">ਫ਼ੌਂਟ ਪਰਿਵਾਰ</string>
+    <string name="osd_subtitle_typeface_title">ਫ਼ੌਂਟ ਦੀ ਮੋਟਾਈ</string>
+    <string name="pref_subtitle_text_opacity">ਲਿਖਤ ਦੀ ਅਪਾਰਦਰਸ਼ਤਾ</string>
+    <string name="pref_subtitle_text_background_opacity">ਲਿਖਤ ਦੇ ਪਿਛੋਕੜ ਦੀ ਅਪਾਰਦਰਸ਼ਤਾ</string>
+    <string name="pref_subtitle_window_background_opacity">ਵਿੰਡੋ ਦੇ ਪਿਛੋਕੜ ਦੀ ਅਪਾਰਦਰਸ਼ਤਾ</string>
     <string name="osd_subtitle_embedded_styles_title">ਏਮਬੈਡਡ ਸਟਾਈਲ</string>
 </resources>

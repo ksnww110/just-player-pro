@@ -130,6 +130,38 @@ public class SubtitleAppearanceDeviceTest {
         }
     }
 
+    @Test
+    public void backgroundStepsRoundTripAndLegacyValuesKeepTheirMeaning() {
+        assertEquals(0, SubtitleBackground.opacity(null));
+        assertEquals(0, SubtitleBackground.opacity("TRANSPARENT"));
+        assertEquals(50, SubtitleBackground.opacity("TRANSLUCENT"));
+        assertEquals(100, SubtitleBackground.opacity("OPAQUE"));
+        assertEquals(SubtitleBackground.FOLLOW_ORIGINAL, SubtitleBackground.opacity("ORIGINAL"));
+        for (int percent = 0; percent <= 100; percent += 10) {
+            assertEquals(percent, SubtitleBackground.opacity(SubtitleBackground.storedOpacity(percent)));
+            assertEquals(Math.round(255 * percent / 100f),
+                    Color.alpha(SubtitleBackground.resolveOpacity(percent, Color.RED)));
+        }
+    }
+
+    @Test
+    public void textOpacityPreservesEmbeddedRgbBackgroundAndOriginalAlpha() {
+        int embeddedColor = 0x80654321;
+        SpannableString text = new SpannableString("字幕");
+        text.setSpan(new ForegroundColorSpan(embeddedColor), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new BackgroundColorSpan(Color.BLACK), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        Cue original = new Cue.Builder().setText(text).build();
+        CueModifier modifier = new CueModifier(context);
+        modifier.setTextOpacity(50);
+        Spanned faded = (Spanned) modify(modifier, original).text;
+        assertEquals(0x40654321, faded.getSpans(0, 2, ForegroundColorSpan.class)[0].getForegroundColor());
+        assertEquals(Color.BLACK, faded.getSpans(0, 2, BackgroundColorSpan.class)[0].getBackgroundColor());
+        modifier.setTextOpacity(100);
+        Spanned restored = (Spanned) modify(modifier, original).text;
+        assertEquals(embeddedColor,
+                restored.getSpans(0, 2, ForegroundColorSpan.class)[0].getForegroundColor());
+    }
+
     private static Cue modify(CueModifier modifier, Cue cue) {
         return modifier.modifyCues(Collections.singletonList(cue)).get(0);
     }

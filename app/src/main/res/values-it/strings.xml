@@ -392,6 +392,9 @@ Gli URL che apri dalla rete vengono ricordati, così puoi riaprirli senza digita
     <string name="pref_subtitle_background_translucent">Nero semitrasparente</string>
     <string name="pref_subtitle_background_opaque">Nero opaco</string>
     <string name="pref_subtitle_background_original">Stile di sistema o originale dei sottotitoli</string>
+    <string name="pref_subtitle_text_opacity">Opacità del testo</string>
+    <string name="pref_subtitle_text_background_opacity">Opacità sfondo del testo</string>
+    <string name="pref_subtitle_window_background_opacity">Opacità sfondo della finestra</string>
     <string name="pref_choose_custom_font">Scegli il carattere</string>
     <string name="pref_custom_subtitle_font_not_set">Nessun carattere scelto</string>
     <string name="pref_custom_subtitle_font_failed">Impossibile caricare quel carattere.</string>
@@ -427,7 +430,8 @@ Gli URL che apri dalla rete vengono ricordati, così puoi riaprirli senza digita
     <string name="osd_subtitle_edge_type_outline_shadow">Contorno e ombra</string>
     <string name="osd_subtitle_edge_type_raised">In rilievo</string>
     <string name="osd_subtitle_edge_type_depressed">Incassato</string>
-    <string name="osd_subtitle_typeface_title">Carattere</string>
+    <string name="osd_subtitle_font_family">Famiglia di caratteri</string>
+    <string name="osd_subtitle_typeface_title">Spessore del carattere</string>
     <string name="osd_subtitle_typeface_regular">Normale</string>
     <string name="osd_subtitle_typeface_medium">Medio</string>
     <string name="osd_subtitle_typeface_bold">Grassetto</string>

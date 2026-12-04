@@ -51,6 +51,11 @@
     <string name="pref_subtitle_background_translucent">பாதி ஒளி ஊடுருவும் கருப்பு</string>
     <string name="pref_subtitle_background_opaque">ஒளி ஊடுருவாத கருப்பு</string>
     <string name="pref_subtitle_background_original">அமைப்பின் பாணி அல்லது வசன வரியின் அசல் பாணி</string>
+    <string name="osd_subtitle_font_family">எழுத்துருக் குடும்பம்</string>
+    <string name="osd_subtitle_typeface_title">எழுத்துருத் தடிமன்</string>
+    <string name="pref_subtitle_text_opacity">உரையின் ஒளிபுகாமை</string>
+    <string name="pref_subtitle_text_background_opacity">உரைப் பின்னணியின் ஒளிபுகாமை</string>
+    <string name="pref_subtitle_window_background_opacity">சாளரப் பின்னணியின் ஒளிபுகாமை</string>
     <string name="pref_map_dv7">டால்பி பார்வை சுயவிவரம் 7 குறைவானது</string>
     <string name="mediastore_empty">வீடியோ கோப்புகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="pref_auto_pip">ஆட்டோ பிக்சர்-இன்-பிக்சர்</string>

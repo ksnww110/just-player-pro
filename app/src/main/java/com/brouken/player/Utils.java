@@ -226,77 +226,6 @@ public class Utils {
         return 100 + PlayerActivity.boostLevel * 50 / BOOST_STEPS;
     }
 
-    public static final int VOLUME_FINE_STEP = 1;
-
-    // stream range only: getVolume's Samsung range means nothing to setStreamVolume
-    public static void adjustVolumeFine(final Context context, final AudioManager audioManager,
-                                        final CustomPlayerView playerView, final boolean raise,
-                                        final boolean canBoost, int steps) {
-        // fine steps would override the player-only volume keys, so skip them there
-        if (androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean("volumeKeysPlayerOnly", false)) {
-            adjustVolume(context, audioManager, playerView, raise, canBoost, false);
-            return;
-        }
-
-        playerView.removeCallbacks(playerView.textClearRunnable);
-
-        final int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-        if (max <= 0) {
-            return;
-        }
-        final int device = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
-
-        // resync when something else moved the device volume; a boost needs full volume
-        int percent = PlayerActivity.volumeFinePercent;
-        if (percent < 0 || (int) Math.ceil(percent * max / 100f) != device) {
-            percent = Math.round(device * 100f / max);
-        }
-        if (percent < 100 && PlayerActivity.boostLevel > 0) {
-            PlayerActivity.boostLevel = 0;
-            PlayerActivity.applyBoostLevel();
-        }
-
-        // above full volume the boost takes over, and goes first on the way down
-        if (percent >= 100 && (PlayerActivity.boostLevel > 0
-                || (raise && canBoost && PlayerActivity.canBoostVolume()))) {
-            int level = PlayerActivity.boostLevel + (raise ? steps : -steps);
-            steps = level < 0 ? -level : 0;
-            PlayerActivity.boostLevel = Math.max(0, Math.min(BOOST_STEPS, level));
-            PlayerActivity.applyBoostLevel();
-            if (steps == 0) {
-                playerView.setCustomErrorMessage(" " + boostedPercent());
-                playerView.setIconVolume(true);
-                playerView.setHighlight(PlayerActivity.boostLevel > 0);
-                logVolume(boostedPercent(), PlayerActivity.boostLevel > 0);
-                return;
-            }
-        }
-
-        percent = Math.max(0, Math.min(100,
-                percent + (raise ? steps : -steps) * VOLUME_FINE_STEP));
-        PlayerActivity.volumeFinePercent = percent;
-
-        final int step = (int) Math.ceil(percent * max / 100f);
-        if (step != device) {
-            try {
-                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, step,
-                        AudioManager.FLAG_REMOVE_SOUND_AND_VIBRATE);
-            } catch (SecurityException e) {
-                // a locked-down profile can refuse; the engine gain below still applies
-                Log.w(TAG, e);
-            }
-        }
-        PlayerActivity.fineVolume = step == 0 ? 0f
-                : Math.min(1f, (percent / 100f) / (step / (float) max));
-        PlayerActivity.applyEngineVolume();
-
-        playerView.setCustomErrorMessage(percent > 0 ? " " + percent : "");
-        playerView.setIconVolume(percent > 0);
-        playerView.setHighlight(false);
-        logVolume(percent, false);
-    }
-
     private static void logVolume(final int shown, final boolean red) {
         if (BuildConfig.DEBUG) {
             log("Volume shown: " + shown + (red ? " red" : ""));
@@ -305,13 +234,6 @@ public class Utils {
 
     public static void adjustVolume(final Context context, final AudioManager audioManager, final CustomPlayerView playerView, final boolean raise, boolean canBoost, boolean clear) {
         playerView.removeCallbacks(playerView.textClearRunnable);
-
-        // the keys move the device volume, so drop any fine engine gain
-        if (PlayerActivity.fineVolume != 1f) {
-            PlayerActivity.fineVolume = 1f;
-            PlayerActivity.applyEngineVolume();
-        }
-        PlayerActivity.volumeFinePercent = -1;
 
         final int volume = getVolume(context,false, audioManager);
         final int volumeMax = getVolume(context,true, audioManager);

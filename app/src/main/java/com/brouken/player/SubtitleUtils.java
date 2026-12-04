@@ -493,9 +493,13 @@ public class SubtitleUtils {
         }
     }
 
+    public static boolean hasImportedSubtitleFont(Context context) {
+        return loadImportedSubtitleTypeface(Prefs.subtitleCustomFontFile(context)) != null;
+    }
+
     @SuppressLint("InlinedApi")
     public static Typeface getSubtitleTypeface(Context context, Prefs prefs, CaptionStyleCompat userCaptionStyle) {
-        SubtitleFont font = SubtitleFont.selected(prefs.mSharedPreferences);
+        SubtitleFont font = prefs.subtitleFont();
         Typeface customTypeface = null;
         if (font.assetPath != null) {
             customTypeface = loadBuiltInSubtitleTypeface(context, font.assetPath);
@@ -517,6 +521,9 @@ public class SubtitleUtils {
                     return Typeface.create(userTypeface, Typeface.NORMAL);
                 }
             case Bold:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    return Typeface.create(userTypeface, FontStyle.FONT_WEIGHT_BOLD, false);
+                }
                 return Typeface.create(userTypeface, Typeface.BOLD);
             default:
                 throw new IllegalArgumentException("Unknown subtitleTypeface: " + prefs.subtitleTypeface);

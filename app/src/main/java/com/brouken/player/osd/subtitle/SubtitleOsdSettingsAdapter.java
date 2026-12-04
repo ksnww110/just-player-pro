@@ -10,6 +10,9 @@ import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.brouken.player.R;
+import com.brouken.player.Prefs;
+import com.brouken.player.SubtitleFont;
+import com.brouken.player.SubtitleUtils;
 import com.brouken.player.osd.OsdSettingsAdapter;
 import com.brouken.player.osd.item.BooleanOsdSettingsItem;
 import com.brouken.player.osd.item.ChoiceOsdSettingsItem;
@@ -29,11 +32,31 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
         this.listener = listener;
     }
 
-    public void setInitialValues(int subtitlePosition, int subtitleDelay, int size, SubtitleEdgeType edgeType, SubtitleTypeface typeface, int colorIndex, boolean embeddedStyles) {
-        this.items = createSubtitleSettingsArray(subtitlePosition, subtitleDelay, size, edgeType, typeface, colorIndex, embeddedStyles);
+    public void setInitialValues(Prefs prefs, boolean media3) {
+        ArrayList<OsdSettingsItem> rows = new ArrayList<>();
+        rows.add(createPositionItem(prefs.subtitleVerticalPosition));
+        rows.add(createDelayItem(prefs.getSubtitleDelayForUri(prefs.mediaUri)));
+        rows.add(createSizeItem(prefs.subtitleSize));
+        rows.add(createEdgeTypeItem(prefs.subtitleEdgeType));
+        if (media3) {
+            rows.add(createFontItem(prefs.subtitleFont()));
+        }
+        rows.add(createTypefaceItem(prefs.subtitleTypeface));
+        rows.add(createColorItem(com.brouken.player.SubtitleColors.indexOf(prefs.subtitleColor)));
+        if (media3) {
+            rows.add(createOpacityItem(R.string.pref_subtitle_text_opacity, prefs.subtitleTextOpacity(),
+                    false, (position, index) -> listener.onTextOpacityChange(index * SubtitleBackground.STEP)));
+            rows.add(createBackgroundItem(false, prefs.subtitleBackgroundOpacity(false)));
+            rows.add(createBackgroundItem(true, prefs.subtitleBackgroundOpacity(true)));
+        }
+        rows.add(createEmbeddedStylesItem(prefs.subtitleStyleEmbedded));
+        rows.add(createCaptioningPreferenceItem());
+        rows.add(createOnlineSearchItem());
+        rows.add(createChangeTitleItem());
+        items = rows.toArray(new OsdSettingsItem[0]);
     }
 
-    // rows in the order of createSubtitleSettingsArray
+    // fixed rows at the top of the menu
     private static final int POSITION_ROW = 0;
     private static final int DELAY_ROW = 1;
 
@@ -45,21 +68,6 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
     public void setSubtitleDelay(int subtitleDelay) {
         this.items[DELAY_ROW] = createDelayItem(subtitleDelay);
         notifyItemChanged(DELAY_ROW);
-    }
-
-    private OsdSettingsItem[] createSubtitleSettingsArray(int subtitlePosition, int subtitleDelay, int size, SubtitleEdgeType edgeType, SubtitleTypeface typeface, int colorIndex, boolean embeddedStyles) {
-        return new OsdSettingsItem[]{
-                createPositionItem(subtitlePosition),
-                createDelayItem(subtitleDelay),
-                createSizeItem(size),
-                createEdgeTypeItem(edgeType),
-                createTypefaceItem(typeface),
-                createColorItem(colorIndex),
-                createEmbeddedStylesItem(embeddedStyles),
-                createCaptioningPreferenceItem(),
-                createOnlineSearchItem(),
-                createChangeTitleItem()
-        };
     }
 
     private static Drawable getDrawable(Context context, @DrawableRes int id) {
@@ -167,6 +175,44 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
         return new ChoiceOsdSettingsItem(title, elements, Math.max(0, listed.indexOf(typeface)), itemListener, this);
     }
 
+    private OsdSettingsItem createFontItem(SubtitleFont selected) {
+        SubtitleFont[] fonts = SubtitleFont.values();
+        int count = SubtitleUtils.hasImportedSubtitleFont(context) ? fonts.length : fonts.length - 1;
+        ChoiceOsdSettingsItem.Element[] choices = new ChoiceOsdSettingsItem.Element[count];
+        for (int i = 0; i < choices.length; i++) {
+            choices[i] = new ChoiceOsdSettingsItem.Element(fonts[i].quickLabel(context));
+        }
+        return new ChoiceOsdSettingsItem(context.getString(R.string.osd_subtitle_font_family), choices,
+                selected.ordinal() < count ? selected.ordinal() : 0,
+                (position, index) -> listener.onSubtitleFontChange(fonts[index]), this);
+    }
+
+    private OsdSettingsItem createBackgroundItem(boolean window, int opacity) {
+        int title = window ? R.string.pref_subtitle_window_background_opacity
+                : R.string.pref_subtitle_text_background_opacity;
+        return createOpacityItem(title, opacity, true, (position, index) ->
+                listener.onBackgroundOpacityChange(window, index == SubtitleBackground.OPACITY_CHOICES
+                        ? SubtitleBackground.FOLLOW_ORIGINAL : index * SubtitleBackground.STEP));
+    }
+
+    private OsdSettingsItem createOpacityItem(int title, int opacity, boolean includeOriginal,
+                                              ChoiceOsdSettingsItem.Listener onChange) {
+        int steps = SubtitleBackground.OPACITY_CHOICES;
+        ChoiceOsdSettingsItem.Element[] choices = new ChoiceOsdSettingsItem.Element[steps + (includeOriginal ? 1 : 0)];
+        java.util.Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+        for (int i = 0; i < steps; i++) {
+            choices[i] = new ChoiceOsdSettingsItem.Element(
+                    SubtitleBackground.percentLabel(i * SubtitleBackground.STEP, locale));
+        }
+        if (includeOriginal) {
+            choices[steps] = new ChoiceOsdSettingsItem.Element(
+                    context.getString(R.string.pref_subtitle_background_original));
+        }
+        return new ChoiceOsdSettingsItem(context.getString(title), choices,
+                opacity == SubtitleBackground.FOLLOW_ORIGINAL ? steps : opacity / SubtitleBackground.STEP,
+                onChange, this);
+    }
+
     private OsdSettingsItem createColorItem(int colorIndex) {
         String title = context.getString(R.string.subtitle_color_title);
         String[] names = context.getResources().getStringArray(R.array.subtitle_color_entries);
@@ -224,7 +270,13 @@ public class SubtitleOsdSettingsAdapter extends OsdSettingsAdapter {
 
         void onSubtitleTypefaceChange(SubtitleTypeface typeface);
 
+        void onSubtitleFontChange(SubtitleFont font);
+
         void onSubtitleColorChange(int colorIndex);
+
+        void onTextOpacityChange(int opacity);
+
+        void onBackgroundOpacityChange(boolean window, int opacity);
 
         void onSubtitleEmbeddedStylesChange(boolean embeddedStyles);
 

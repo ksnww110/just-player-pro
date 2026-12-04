@@ -59,5 +59,10 @@
     <string name="pref_subtitle_background_translucent">Negru semitransparent</string>
     <string name="pref_subtitle_background_opaque">Negru opac</string>
     <string name="pref_subtitle_background_original">Stilul sistemului sau stilul original al subtitrării</string>
+    <string name="osd_subtitle_font_family">Familie de fonturi</string>
+    <string name="osd_subtitle_typeface_title">Grosimea fontului</string>
+    <string name="pref_subtitle_text_opacity">Opacitatea textului</string>
+    <string name="pref_subtitle_text_background_opacity">Opacitatea fundalului textului</string>
+    <string name="pref_subtitle_window_background_opacity">Opacitatea fundalului ferestrei</string>
     <string name="osd_subtitle_embedded_styles_title">Stiluri încorporate</string>
 </resources>

@@ -60,16 +60,21 @@ public final class Media3EngineUi implements EngineUi {
         final int foreground = !SubtitleColors.isDefault(prefs.subtitleColor)
                 ? SubtitleColors.argb(prefs.subtitleColor)
                 : userStyle.hasForegroundColor() ? userStyleCompat.foregroundColor : Color.WHITE;
-        final SubtitleBackground textBackground = prefs.subtitleTextBackground();
-        final SubtitleBackground windowBackground = prefs.subtitleWindowBackground();
+        final int textOpacity = prefs.subtitleTextOpacity();
+        final int textBackground = prefs.subtitleBackgroundOpacity(false);
+        final int windowBackground = prefs.subtitleBackgroundOpacity(true);
+        final int edgeType = SubtitleUtils.getSubtitleEdgeType(prefs.subtitleEdgeType, userStyle);
+        // Android uses the text paint alpha for a fully opaque shadow color.
+        final int shadowColor = textOpacity < 100 && Color.alpha(edgeColor) == 255
+                ? (edgeColor & 0x00ffffff) | 0xfe000000 : edgeColor;
         final CaptionStyleCompat captionStyle = new CaptionStyleCompat(
-                foreground,
-                textBackground.resolve(userStyle.hasBackgroundColor()
+                SubtitleBackground.multiplyAlpha(foreground, textOpacity),
+                SubtitleBackground.resolveOpacity(textBackground, userStyle.hasBackgroundColor()
                         ? userStyleCompat.backgroundColor : Color.TRANSPARENT),
-                windowBackground.resolve(userStyle.hasWindowColor()
+                SubtitleBackground.resolveOpacity(windowBackground, userStyle.hasWindowColor()
                         ? userStyleCompat.windowColor : Color.TRANSPARENT),
-                SubtitleUtils.getSubtitleEdgeType(prefs.subtitleEdgeType, userStyle),
-                edgeColor,
+                edgeType,
+                edgeType == CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW ? shadowColor : edgeColor,
                 typeface);
 
         subtitleView.setStyle(captionStyle);
@@ -80,11 +85,12 @@ public final class Media3EngineUi implements EngineUi {
         final CueModifier cueModifier = playerView.cueModifier;
         cueModifier.setSubtitleTypeface(prefs.subtitleTypeface, typeface);
         cueModifier.setSubtitleEdgeType(prefs.subtitleEdgeType);
-        cueModifier.setShadowColor(edgeColor);
+        cueModifier.setShadowColor(shadowColor);
         cueModifier.setVerticalPosition(prefs.subtitleVerticalPosition);
         cueModifier.setEmbeddedStyles(prefs.subtitleStyleEmbedded);
-        cueModifier.setBackgroundOverrides(textBackground != SubtitleBackground.ORIGINAL,
-                windowBackground != SubtitleBackground.ORIGINAL);
+        cueModifier.setBackgroundOverrides(textBackground != SubtitleBackground.FOLLOW_ORIGINAL,
+                windowBackground != SubtitleBackground.FOLLOW_ORIGINAL);
+        cueModifier.setTextOpacity(textOpacity);
         refreshCues(subtitleView);
     }
 
@@ -96,7 +102,7 @@ public final class Media3EngineUi implements EngineUi {
     private void refreshCues(final SubtitleView subtitleView) {
         subtitleView.post(() -> {
             playerView.cueModifier.setPictureArea(0f, 1f);
-            if (player.isCommandAvailable(Player.COMMAND_GET_TEXT)) {
+            if (playerView.getPlayer() == player && player.isCommandAvailable(Player.COMMAND_GET_TEXT)) {
                 subtitleView.setCues(playerView.cueModifier.modifyCues(player.getCurrentCues().cues));
             }
         });

@@ -389,6 +389,9 @@
     <string name="pref_subtitle_background_translucent">半透明黑色</string>
     <string name="pref_subtitle_background_opaque">不透明黑色</string>
     <string name="pref_subtitle_background_original">依系統或字幕原始樣式</string>
+    <string name="pref_subtitle_text_opacity">文字不透明度</string>
+    <string name="pref_subtitle_text_background_opacity">文字背景不透明度</string>
+    <string name="pref_subtitle_window_background_opacity">字幕視窗背景不透明度</string>
     <string name="pref_choose_custom_font">選擇字型</string>
     <string name="pref_custom_subtitle_font_not_set">未選取自訂字型</string>
     <string name="pref_custom_subtitle_font_failed">無法載入該字型。</string>
@@ -424,7 +427,8 @@
     <string name="osd_subtitle_edge_type_outline_shadow">外框和陰影</string>
     <string name="osd_subtitle_edge_type_raised">凸起</string>
     <string name="osd_subtitle_edge_type_depressed">凹陷</string>
-    <string name="osd_subtitle_typeface_title">字型</string>
+    <string name="osd_subtitle_font_family">切換字型</string>
+    <string name="osd_subtitle_typeface_title">字型粗細</string>
     <string name="osd_subtitle_typeface_regular">一般</string>
     <string name="osd_subtitle_typeface_medium">中等</string>
     <string name="osd_subtitle_typeface_bold">粗體</string>

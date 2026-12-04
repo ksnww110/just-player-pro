@@ -41,4 +41,9 @@
     <string name="pref_subtitle_background_translucent">สีดำกึ่งโปร่งใส</string>
     <string name="pref_subtitle_background_opaque">สีดำทึบ</string>
     <string name="pref_subtitle_background_original">รูปแบบของระบบหรือรูปแบบเดิมของคำบรรยาย</string>
+    <string name="osd_subtitle_font_family">ตระกูลแบบอักษร</string>
+    <string name="osd_subtitle_typeface_title">น้ำหนักแบบอักษร</string>
+    <string name="pref_subtitle_text_opacity">ความทึบของข้อความ</string>
+    <string name="pref_subtitle_text_background_opacity">ความทึบของพื้นหลังข้อความ</string>
+    <string name="pref_subtitle_window_background_opacity">ความทึบของพื้นหลังหน้าต่าง</string>
 </resources>

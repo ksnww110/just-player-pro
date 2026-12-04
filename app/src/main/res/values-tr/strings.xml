@@ -392,6 +392,9 @@ Ağ üzerinden açtığınız URL\'ler, yeniden yazmadan dönebilmeniz için hat
     <string name="pref_subtitle_background_translucent">Yarı saydam siyah</string>
     <string name="pref_subtitle_background_opaque">Opak siyah</string>
     <string name="pref_subtitle_background_original">Sistem veya özgün altyazı stili</string>
+    <string name="pref_subtitle_text_opacity">Metin opaklığı</string>
+    <string name="pref_subtitle_text_background_opacity">Metin arka planı opaklığı</string>
+    <string name="pref_subtitle_window_background_opacity">Pencere arka planı opaklığı</string>
     <string name="pref_choose_custom_font">Yazı tipini seç</string>
     <string name="pref_custom_subtitle_font_not_set">Özel yazı tipi seçilmedi</string>
     <string name="pref_custom_subtitle_font_failed">O yazı tipi yüklenemedi.</string>
@@ -427,7 +430,8 @@ Ağ üzerinden açtığınız URL\'ler, yeniden yazmadan dönebilmeniz için hat
     <string name="osd_subtitle_edge_type_outline_shadow">Dış çizgi ve gölge</string>
     <string name="osd_subtitle_edge_type_raised">Kabartmalı</string>
     <string name="osd_subtitle_edge_type_depressed">Çökük</string>
-    <string name="osd_subtitle_typeface_title">Yazı tipi</string>
+    <string name="osd_subtitle_font_family">Yazı tipi ailesi</string>
+    <string name="osd_subtitle_typeface_title">Yazı tipi kalınlığı</string>
     <string name="osd_subtitle_typeface_regular">Normal</string>
     <string name="osd_subtitle_typeface_medium">Orta</string>
     <string name="osd_subtitle_typeface_bold">Kalın</string>

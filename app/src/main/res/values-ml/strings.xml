@@ -32,6 +32,11 @@
     <string name="pref_subtitle_background_translucent">അർധസുതാര്യമായ കറുപ്പ്</string>
     <string name="pref_subtitle_background_opaque">അതാര്യമായ കറുപ്പ്</string>
     <string name="pref_subtitle_background_original">സിസ്റ്റം ശൈലി അല്ലെങ്കിൽ ഉപശീർഷകത്തിന്റെ യഥാർഥ ശൈലി</string>
+    <string name="osd_subtitle_font_family">ഫോണ്ട് കുടുംബം</string>
+    <string name="osd_subtitle_typeface_title">ഫോണ്ടിന്റെ കട്ടി</string>
+    <string name="pref_subtitle_text_opacity">വാചകത്തിന്റെ അതാര്യത</string>
+    <string name="pref_subtitle_text_background_opacity">വാചക പശ്ചാത്തലത്തിന്റെ അതാര്യത</string>
+    <string name="pref_subtitle_window_background_opacity">ജാലക പശ്ചാത്തലത്തിന്റെ അതാര്യത</string>
     <string name="pref_captioning_preferences">അടിക്കുറിപ്പ് മുൻഗണനകൾ</string>
     <string name="error_details">വിശദാംശങ്ങൾ</string>
     <string name="pref_title">ക്രമീകരണങ്ങൾ</string>

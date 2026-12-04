@@ -7,6 +7,7 @@ import android.graphics.fonts.FontStyle;
 import android.os.Build;
 import android.text.SpannableString;
 import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
 import android.util.DisplayMetrics;
@@ -16,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.media3.common.text.Cue;
 
 import com.brouken.player.osd.subtitle.SubtitleEdgeType;
+import com.brouken.player.osd.subtitle.SubtitleBackground;
 import com.brouken.player.osd.subtitle.SubtitleTypeface;
 
 import java.util.ArrayList;
@@ -43,6 +45,7 @@ public class CueModifier {
     private boolean embeddedStyles = true;
     private boolean overrideTextBackground;
     private boolean overrideWindowBackground;
+    private int textOpacity = SubtitleBackground.FULL_OPACITY;
 
     public void setEmbeddedStyles(final boolean embedded) {
         embeddedStyles = embedded;
@@ -51,6 +54,10 @@ public class CueModifier {
     public void setBackgroundOverrides(final boolean textBackground, final boolean windowBackground) {
         overrideTextBackground = textBackground;
         overrideWindowBackground = windowBackground;
+    }
+
+    public void setTextOpacity(final int percent) {
+        textOpacity = percent;
     }
 
     // extra room under the subtitles, as a share of the picture
@@ -116,6 +123,16 @@ public class CueModifier {
 
         // Keep the player's original spans intact so switching back can restore them.
         SpannableString spannableString = new SpannableString(cue.text);
+        if (textOpacity != SubtitleBackground.FULL_OPACITY) {
+            for (ForegroundColorSpan span : spannableString.getSpans(
+                    0, spannableString.length(), ForegroundColorSpan.class)) {
+                ForegroundColorSpan adjusted = new ForegroundColorSpan(
+                        SubtitleBackground.multiplyAlpha(span.getForegroundColor(), textOpacity));
+                spannableString.setSpan(adjusted, spannableString.getSpanStart(span),
+                        spannableString.getSpanEnd(span), spannableString.getSpanFlags(span));
+                spannableString.removeSpan(span);
+            }
+        }
         if (overrideTextBackground) {
             for (BackgroundColorSpan span : spannableString.getSpans(
                     0, spannableString.length(), BackgroundColorSpan.class)) {

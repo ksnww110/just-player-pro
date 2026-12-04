@@ -392,6 +392,9 @@ URLs, die du über das Netzwerk öffnest, werden gespeichert, damit du sie ohne 
     <string name="pref_subtitle_background_translucent">Halbtransparentes Schwarz</string>
     <string name="pref_subtitle_background_opaque">Deckendes Schwarz</string>
     <string name="pref_subtitle_background_original">Systemstil oder ursprünglicher Untertitelstil</string>
+    <string name="pref_subtitle_text_opacity">Textdeckkraft</string>
+    <string name="pref_subtitle_text_background_opacity">Deckkraft: Texthintergrund</string>
+    <string name="pref_subtitle_window_background_opacity">Deckkraft: Fensterhintergrund</string>
     <string name="pref_choose_custom_font">Schrift wählen</string>
     <string name="pref_custom_subtitle_font_not_set">Keine eigene Schrift gewählt</string>
     <string name="pref_custom_subtitle_font_failed">Diese Schrift lässt sich nicht laden.</string>
@@ -427,7 +430,8 @@ URLs, die du über das Netzwerk öffnest, werden gespeichert, damit du sie ohne 
     <string name="osd_subtitle_edge_type_outline_shadow">Kontur &amp; Schatten</string>
     <string name="osd_subtitle_edge_type_raised">Erhaben</string>
     <string name="osd_subtitle_edge_type_depressed">Vertieft</string>
-    <string name="osd_subtitle_typeface_title">Schriftart</string>
+    <string name="osd_subtitle_font_family">Schriftfamilie</string>
+    <string name="osd_subtitle_typeface_title">Schriftstärke</string>
     <string name="osd_subtitle_typeface_regular">Normal</string>
     <string name="osd_subtitle_typeface_medium">Mittel</string>
     <string name="osd_subtitle_typeface_bold">Fett</string>

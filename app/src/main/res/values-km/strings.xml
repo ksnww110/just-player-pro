@@ -52,5 +52,10 @@
     <string name="pref_subtitle_background_translucent">ខ្មៅពាក់កណ្ដាលថ្លា</string>
     <string name="pref_subtitle_background_opaque">ខ្មៅស្រអាប់</string>
     <string name="pref_subtitle_background_original">រចនាប័ទ្មប្រព័ន្ធ ឬរចនាប័ទ្មដើមរបស់ចំណងជើងរង</string>
+    <string name="osd_subtitle_font_family">គ្រួសារពុម្ពអក្សរ</string>
+    <string name="osd_subtitle_typeface_title">កម្រាស់ពុម្ពអក្សរ</string>
+    <string name="pref_subtitle_text_opacity">ភាពស្រអាប់នៃអត្ថបទ</string>
+    <string name="pref_subtitle_text_background_opacity">ភាពស្រអាប់នៃផ្ទៃខាងក្រោយអត្ថបទ</string>
+    <string name="pref_subtitle_window_background_opacity">ភាពស្រអាប់នៃផ្ទៃខាងក្រោយបង្អួច</string>
     <string name="pref_repeat_toggle">ប៊ូតុងបិទបើកសាឡើងវិញ</string>
 </resources>

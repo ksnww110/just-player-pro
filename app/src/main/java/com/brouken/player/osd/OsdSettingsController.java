@@ -20,6 +20,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.brouken.player.PlayerActivity;
 import com.brouken.player.Prefs;
 import com.brouken.player.R;
+import com.brouken.player.SubtitleFont;
+import com.brouken.player.engine.Media3EngineUi;
 import androidx.preference.PreferenceManager;
 import android.content.SharedPreferences;
 
@@ -53,22 +55,16 @@ public class OsdSettingsController {
         subtitleAdapter = new SubtitleOsdSettingsAdapter(context, createSubtitleSettingsListener());
 
         subtitleAdapter.setPositionMin(prefs.subtitlePositionMin());
-        subtitleAdapter.setInitialValues(
-                prefs.subtitleVerticalPosition,
-                prefs.getSubtitleDelayForUri(prefs.mediaUri),
-                prefs.subtitleSize,
-                prefs.subtitleEdgeType,
-                prefs.subtitleTypeface,
-                com.brouken.player.SubtitleColors.indexOf(prefs.subtitleColor),
-                prefs.subtitleStyleEmbedded
-        );
+        subtitleAdapter.setInitialValues(prefs, false);
 
         View settingsView = LayoutInflater.from(context).inflate(R.layout.osd_settings, null);
         RecyclerView recyclerView = settingsView.findViewById(android.R.id.list);
         recyclerView.setAdapter(subtitleAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
+        recyclerView.setItemAnimator(null);
         osdSettingsWindow =
                 new PopupWindow(settingsView, com.brouken.player.Panels.width(context), FrameLayout.LayoutParams.MATCH_PARENT, true);
+        osdSettingsWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         playerAdapter = new PlayerOsdSettingsAdapter(context, createPlayerSettingsListener());
         playerAdapter.setInitialValues(prefs.speedForUri(prefs.mediaUri), prefs.playbackEngine, true, true,
                 prefs.adaptiveBuffering, 0, false, 0,
@@ -106,13 +102,12 @@ public class OsdSettingsController {
         playerSettingsWindow.setAnimationStyle(R.style.PanelAnimation);
 
         // lets the info card come back once the panel closes
-        osdSettingsWindow.setOnDismissListener(playerActivity::hideOverlayCardForNow);
+        osdSettingsWindow.setOnDismissListener(this::subtitleMenuDismissed);
         audioSettingsWindow.setOnDismissListener(playerActivity::hideOverlayCardForNow);
         playerSettingsWindow.setOnDismissListener(playerActivity::hideOverlayCardForNow);
 
         if (Util.SDK_INT < 23) {
             // tapping outside or Back does not dismiss it otherwise, ExoPlayer issue 8272
-            osdSettingsWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             audioSettingsWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             playerSettingsWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
@@ -159,8 +154,9 @@ public class OsdSettingsController {
     }
 
     private void focusFirstRow(final PopupWindow window) {
-        com.brouken.player.Panels.focusFirstRow(
-                window.getContentView().findViewById(android.R.id.list));
+        RecyclerView list = window.getContentView().findViewById(android.R.id.list);
+        list.scrollToPosition(0);
+        com.brouken.player.Panels.focusFirstRow(list);
     }
 
     private SharedPreferences preferences() {
@@ -272,15 +268,7 @@ public class OsdSettingsController {
     // call on every open and engine change: the values depend on the engine
     public void refreshSubtitleValues() {
         subtitleAdapter.setPositionMin(prefs.subtitlePositionMin());
-        subtitleAdapter.setInitialValues(
-                prefs.subtitleVerticalPosition,
-                prefs.getSubtitleDelayForUri(prefs.mediaUri),
-                prefs.subtitleSize,
-                prefs.subtitleEdgeType,
-                prefs.subtitleTypeface,
-                com.brouken.player.SubtitleColors.indexOf(prefs.subtitleColor),
-                prefs.subtitleStyleEmbedded
-        );
+        subtitleAdapter.setInitialValues(prefs, playerActivity.engineUi() instanceof Media3EngineUi);
         subtitleAdapter.notifyDataSetChanged();
     }
 
@@ -290,11 +278,37 @@ public class OsdSettingsController {
         refreshSubtitleValues();
         TextView titleTextView = osdSettingsWindow.getContentView().findViewById(android.R.id.text1);
         titleTextView.setText(R.string.osd_subtitle_title);
+        subtitleReturnFocus = playerActivity.getCurrentFocus();
+        restoreSubtitleFocus = true;
         osdSettingsWindow.showAtLocation(playerActivity.playerView, Gravity.END | Gravity.TOP, 0, 0);
         focusFirstRow(osdSettingsWindow);
 
         // hide later, or a remote's settings key brings the controls back
-        playerActivity.playerView.postDelayed(playerActivity.playerView::hideController, 100);
+        playerActivity.playerView.postDelayed(hideControlsForSubtitleMenu, 100);
+    }
+
+    private View subtitleReturnFocus;
+    private boolean restoreSubtitleFocus;
+    private final Runnable hideControlsForSubtitleMenu = this::hideControlsForSubtitleMenu;
+
+    private void hideControlsForSubtitleMenu() {
+        if (osdSettingsWindow.isShowing()) {
+            playerActivity.playerView.hideController();
+        }
+    }
+
+    private void subtitleMenuDismissed() {
+        playerActivity.hideOverlayCardForNow();
+        playerActivity.playerView.removeCallbacks(hideControlsForSubtitleMenu);
+        View previous = subtitleReturnFocus;
+        subtitleReturnFocus = null;
+        if (restoreSubtitleFocus && !playerActivity.isFinishing()
+                && com.brouken.player.Utils.isTvBox(playerActivity)) {
+            playerActivity.playerView.showController();
+            if (previous == null || !previous.requestFocus()) {
+                playerActivity.playerView.requestFocus();
+            }
+        }
     }
 
     public void updateSubtitlePosition() {
@@ -334,8 +348,26 @@ public class OsdSettingsController {
             }
 
             @Override
+            public void onSubtitleFontChange(SubtitleFont font) {
+                prefs.updateSubtitleFont(font);
+                playerActivity.updateSubtitleStyle(playerActivity);
+            }
+
+            @Override
             public void onSubtitleColorChange(int colorIndex) {
                 prefs.updateSubtitleColor(com.brouken.player.SubtitleColors.keyAt(colorIndex));
+                playerActivity.updateSubtitleStyle(playerActivity);
+            }
+
+            @Override
+            public void onTextOpacityChange(int opacity) {
+                prefs.updateSubtitleTextOpacity(opacity);
+                playerActivity.updateSubtitleStyle(playerActivity);
+            }
+
+            @Override
+            public void onBackgroundOpacityChange(boolean window, int opacity) {
+                prefs.updateSubtitleBackgroundOpacity(window, opacity);
                 playerActivity.updateSubtitleStyle(playerActivity);
             }
 
@@ -347,18 +379,21 @@ public class OsdSettingsController {
 
             @Override
             public void onSearchOnlineSubtitles() {
+                restoreSubtitleFocus = false;
                 osdSettingsWindow.dismiss();
                 playerActivity.searchOnlineSubtitles();
             }
 
             @Override
             public void onChangeTitle() {
+                restoreSubtitleFocus = false;
                 osdSettingsWindow.dismiss();
                 playerActivity.reIdentifyOnline();
             }
 
             @Override
             public void onOpenCaptionPreferences() {
+                restoreSubtitleFocus = false;
                 osdSettingsWindow.dismiss();
                 playerActivity.enableRotation();
                 Intent intent = new Intent(Settings.ACTION_CAPTIONING_SETTINGS);

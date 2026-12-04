@@ -389,6 +389,9 @@ Các URL bạn mở qua mạng sẽ được ghi nhớ để bạn quay lại m�
     <string name="pref_subtitle_background_translucent">Đen bán trong suốt</string>
     <string name="pref_subtitle_background_opaque">Đen đục</string>
     <string name="pref_subtitle_background_original">Kiểu hệ thống hoặc kiểu phụ đề gốc</string>
+    <string name="pref_subtitle_text_opacity">Độ đục của chữ</string>
+    <string name="pref_subtitle_text_background_opacity">Độ đục nền chữ</string>
+    <string name="pref_subtitle_window_background_opacity">Độ đục nền cửa sổ</string>
     <string name="pref_choose_custom_font">Chọn phông chữ</string>
     <string name="pref_custom_subtitle_font_not_set">Chưa chọn phông chữ nào</string>
     <string name="pref_custom_subtitle_font_failed">Không tải được phông chữ đó.</string>
@@ -424,7 +427,8 @@ Các URL bạn mở qua mạng sẽ được ghi nhớ để bạn quay lại m�
     <string name="osd_subtitle_edge_type_outline_shadow">Viền và đổ bóng</string>
     <string name="osd_subtitle_edge_type_raised">Nổi</string>
     <string name="osd_subtitle_edge_type_depressed">Chìm</string>
-    <string name="osd_subtitle_typeface_title">Kiểu chữ</string>
+    <string name="osd_subtitle_font_family">Họ phông chữ</string>
+    <string name="osd_subtitle_typeface_title">Độ đậm phông chữ</string>
     <string name="osd_subtitle_typeface_regular">Thường</string>
     <string name="osd_subtitle_typeface_medium">Vừa</string>
     <string name="osd_subtitle_typeface_bold">Đậm</string>

@@ -404,6 +404,9 @@
     <string name="pref_subtitle_background_translucent">سوداء شبه شفافة</string>
     <string name="pref_subtitle_background_opaque">سوداء معتمة</string>
     <string name="pref_subtitle_background_original">نمط النظام أو النمط الأصلي للترجمة</string>
+    <string name="pref_subtitle_text_opacity">عتامة النص</string>
+    <string name="pref_subtitle_text_background_opacity">عتامة خلفية النص</string>
+    <string name="pref_subtitle_window_background_opacity">عتامة خلفية النافذة</string>
     <string name="pref_choose_custom_font">اختيار الخط</string>
     <string name="pref_custom_subtitle_font_not_set">لم يتم اختيار خط مخصص</string>
     <string name="pref_custom_subtitle_font_failed">تعذّر تحميل هذا الخط.</string>
@@ -439,7 +442,8 @@
     <string name="osd_subtitle_edge_type_outline_shadow">حدّ خارجي وظل</string>
     <string name="osd_subtitle_edge_type_raised">بارز</string>
     <string name="osd_subtitle_edge_type_depressed">غائر</string>
-    <string name="osd_subtitle_typeface_title">نوع الخط</string>
+    <string name="osd_subtitle_font_family">عائلة الخط</string>
+    <string name="osd_subtitle_typeface_title">سماكة الخط</string>
     <string name="osd_subtitle_typeface_regular">عادي</string>
     <string name="osd_subtitle_typeface_medium">متوسط</string>
     <string name="osd_subtitle_typeface_bold">عريض</string>

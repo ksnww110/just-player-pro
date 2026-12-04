@@ -392,6 +392,9 @@ As URLs que você abre pela rede ficam guardadas para você voltar a elas sem di
     <string name="pref_subtitle_background_translucent">Preto semitransparente</string>
     <string name="pref_subtitle_background_opaque">Preto opaco</string>
     <string name="pref_subtitle_background_original">Estilo do sistema ou estilo original da legenda</string>
+    <string name="pref_subtitle_text_opacity">Opacidade do texto</string>
+    <string name="pref_subtitle_text_background_opacity">Opacidade do fundo do texto</string>
+    <string name="pref_subtitle_window_background_opacity">Opacidade do fundo da janela</string>
     <string name="pref_choose_custom_font">Escolher a fonte</string>
     <string name="pref_custom_subtitle_font_not_set">Nenhuma fonte personalizada</string>
     <string name="pref_custom_subtitle_font_failed">Não foi possível carregar essa fonte.</string>
@@ -427,7 +430,8 @@ As URLs que você abre pela rede ficam guardadas para você voltar a elas sem di
     <string name="osd_subtitle_edge_type_outline_shadow">Contorno e sombra</string>
     <string name="osd_subtitle_edge_type_raised">Elevada</string>
     <string name="osd_subtitle_edge_type_depressed">Rebaixada</string>
-    <string name="osd_subtitle_typeface_title">Fonte</string>
+    <string name="osd_subtitle_font_family">Família de fontes</string>
+    <string name="osd_subtitle_typeface_title">Espessura da fonte</string>
     <string name="osd_subtitle_typeface_regular">Normal</string>
     <string name="osd_subtitle_typeface_medium">Média</string>
     <string name="osd_subtitle_typeface_bold">Negrito</string>

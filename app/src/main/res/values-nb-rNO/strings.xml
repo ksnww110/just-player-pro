@@ -50,4 +50,9 @@
     <string name="pref_subtitle_background_translucent">Halvgjennomsiktig svart</string>
     <string name="pref_subtitle_background_opaque">Ugjennomsiktig svart</string>
     <string name="pref_subtitle_background_original">Systemets eller undertekstens opprinnelige stil</string>
+    <string name="osd_subtitle_font_family">Skriftfamilie</string>
+    <string name="osd_subtitle_typeface_title">Skrifttykkelse</string>
+    <string name="pref_subtitle_text_opacity">Tekstopasitet</string>
+    <string name="pref_subtitle_text_background_opacity">Opasitet for tekstbakgrunn</string>
+    <string name="pref_subtitle_window_background_opacity">Opasitet for vindusbakgrunn</string>
 </resources>

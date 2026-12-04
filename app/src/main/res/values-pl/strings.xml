@@ -398,6 +398,9 @@ Adresy URL otwierane przez sieć są zapamiętywane, więc możesz do nich wróc
     <string name="pref_subtitle_background_translucent">Półprzezroczysta czerń</string>
     <string name="pref_subtitle_background_opaque">Nieprzezroczysta czerń</string>
     <string name="pref_subtitle_background_original">Styl systemowy lub oryginalny styl napisów</string>
+    <string name="pref_subtitle_text_opacity">Krycie tekstu</string>
+    <string name="pref_subtitle_text_background_opacity">Krycie tła tekstu</string>
+    <string name="pref_subtitle_window_background_opacity">Krycie tła okna</string>
     <string name="pref_choose_custom_font">Wybierz czcionkę</string>
     <string name="pref_custom_subtitle_font_not_set">Nie wybrano czcionki</string>
     <string name="pref_custom_subtitle_font_failed">Nie można wczytać tej czcionki.</string>
@@ -433,7 +436,8 @@ Adresy URL otwierane przez sieć są zapamiętywane, więc możesz do nich wróc
     <string name="osd_subtitle_edge_type_outline_shadow">Obrys i cień</string>
     <string name="osd_subtitle_edge_type_raised">Wypukły</string>
     <string name="osd_subtitle_edge_type_depressed">Wklęsły</string>
-    <string name="osd_subtitle_typeface_title">Krój pisma</string>
+    <string name="osd_subtitle_font_family">Rodzina czcionek</string>
+    <string name="osd_subtitle_typeface_title">Grubość czcionki</string>
     <string name="osd_subtitle_typeface_regular">Zwykły</string>
     <string name="osd_subtitle_typeface_medium">Średni</string>
     <string name="osd_subtitle_typeface_bold">Pogrubiony</string>

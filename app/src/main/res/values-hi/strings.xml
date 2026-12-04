@@ -392,6 +392,9 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="pref_subtitle_background_translucent">अर्धपारदर्शी काला</string>
     <string name="pref_subtitle_background_opaque">अपारदर्शी काला</string>
     <string name="pref_subtitle_background_original">सिस्टम या उपशीर्षक की मूल शैली</string>
+    <string name="pref_subtitle_text_opacity">टेक्स्ट की अपारदर्शिता</string>
+    <string name="pref_subtitle_text_background_opacity">टेक्स्ट की पृष्ठभूमि की अपारदर्शिता</string>
+    <string name="pref_subtitle_window_background_opacity">विंडो की पृष्ठभूमि की अपारदर्शिता</string>
     <string name="pref_choose_custom_font">फ़ॉन्ट चुनें</string>
     <string name="pref_custom_subtitle_font_not_set">कोई कस्टम फ़ॉन्ट नहीं चुना गया</string>
     <string name="pref_custom_subtitle_font_failed">वह फ़ॉन्ट लोड नहीं हो सका।</string>
@@ -427,7 +430,8 @@ PIN डाले जाने तक फ़ोन पर कुछ नहीं 
     <string name="osd_subtitle_edge_type_outline_shadow">आउटलाइन और शैडो</string>
     <string name="osd_subtitle_edge_type_raised">उभरा हुआ</string>
     <string name="osd_subtitle_edge_type_depressed">धंसा हुआ</string>
-    <string name="osd_subtitle_typeface_title">टाइपफ़ेस</string>
+    <string name="osd_subtitle_font_family">फ़ॉन्ट परिवार</string>
+    <string name="osd_subtitle_typeface_title">फ़ॉन्ट की मोटाई</string>
     <string name="osd_subtitle_typeface_regular">सामान्य</string>
     <string name="osd_subtitle_typeface_medium">मीडियम</string>
     <string name="osd_subtitle_typeface_bold">बोल्ड</string>

@@ -392,6 +392,9 @@
     <string name="pref_subtitle_background_translucent">مشکی نیمه‌شفاف</string>
     <string name="pref_subtitle_background_opaque">مشکی مات</string>
     <string name="pref_subtitle_background_original">سبک سیستم یا سبک اصلی زیرنویس</string>
+    <string name="pref_subtitle_text_opacity">ماتی متن</string>
+    <string name="pref_subtitle_text_background_opacity">ماتی پس‌زمینهٔ متن</string>
+    <string name="pref_subtitle_window_background_opacity">ماتی پس‌زمینهٔ پنجره</string>
     <string name="pref_choose_custom_font">انتخاب قلم</string>
     <string name="pref_custom_subtitle_font_not_set">قلم سفارشی انتخاب نشده</string>
     <string name="pref_custom_subtitle_font_failed">این قلم بارگذاری نشد.</string>
@@ -427,7 +430,8 @@
     <string name="osd_subtitle_edge_type_outline_shadow">حاشیه و سایه</string>
     <string name="osd_subtitle_edge_type_raised">برجسته</string>
     <string name="osd_subtitle_edge_type_depressed">فرورفته</string>
-    <string name="osd_subtitle_typeface_title">نوع قلم</string>
+    <string name="osd_subtitle_font_family">خانوادهٔ قلم</string>
+    <string name="osd_subtitle_typeface_title">ضخامت قلم</string>
     <string name="osd_subtitle_typeface_regular">معمولی</string>
     <string name="osd_subtitle_typeface_medium">متوسط</string>
     <string name="osd_subtitle_typeface_bold">پررنگ</string>

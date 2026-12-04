@@ -389,6 +389,9 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="pref_subtitle_background_translucent">반투명 검정</string>
     <string name="pref_subtitle_background_opaque">불투명 검정</string>
     <string name="pref_subtitle_background_original">시스템 또는 원본 자막 스타일</string>
+    <string name="pref_subtitle_text_opacity">텍스트 불투명도</string>
+    <string name="pref_subtitle_text_background_opacity">텍스트 배경 불투명도</string>
+    <string name="pref_subtitle_window_background_opacity">창 배경 불투명도</string>
     <string name="pref_choose_custom_font">글꼴 선택</string>
     <string name="pref_custom_subtitle_font_not_set">선택한 사용자 지정 글꼴 없음</string>
     <string name="pref_custom_subtitle_font_failed">그 글꼴을 불러올 수 없습니다.</string>
@@ -424,7 +427,8 @@ PIN을 입력하기 전에는 휴대전화에 아무것도 표시되지 않습�
     <string name="osd_subtitle_edge_type_outline_shadow">윤곽선 및 그림자</string>
     <string name="osd_subtitle_edge_type_raised">볼록</string>
     <string name="osd_subtitle_edge_type_depressed">오목</string>
-    <string name="osd_subtitle_typeface_title">글꼴</string>
+    <string name="osd_subtitle_font_family">글꼴 선택</string>
+    <string name="osd_subtitle_typeface_title">글꼴 굵기</string>
     <string name="osd_subtitle_typeface_regular">일반</string>
     <string name="osd_subtitle_typeface_medium">중간</string>
     <string name="osd_subtitle_typeface_bold">굵게</string>

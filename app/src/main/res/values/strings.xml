@@ -402,6 +402,9 @@ URLs you open over the network are remembered so you can return to them without 
     <string name="pref_subtitle_background_translucent">Semi-transparent black</string>
     <string name="pref_subtitle_background_opaque">Opaque black</string>
     <string name="pref_subtitle_background_original">System or original subtitle style</string>
+    <string name="pref_subtitle_text_opacity">Text opacity</string>
+    <string name="pref_subtitle_text_background_opacity">Text background opacity</string>
+    <string name="pref_subtitle_window_background_opacity">Window background opacity</string>
     <string name="pref_choose_custom_font">Choose the font</string>
     <string name="pref_custom_subtitle_font_not_set">No custom font selected</string>
     <string name="pref_custom_subtitle_font_failed">Can\'t load that font.</string>
@@ -438,7 +441,8 @@ URLs you open over the network are remembered so you can return to them without 
     <string name="osd_subtitle_edge_type_outline_shadow">Outline &amp; shadow</string>
     <string name="osd_subtitle_edge_type_raised">Raised</string>
     <string name="osd_subtitle_edge_type_depressed">Depressed</string>
-    <string name="osd_subtitle_typeface_title">Typeface</string>
+    <string name="osd_subtitle_font_family">Font family</string>
+    <string name="osd_subtitle_typeface_title">Font weight</string>
     <string name="osd_subtitle_typeface_regular">Regular</string>
     <string name="osd_subtitle_typeface_medium">Medium</string>
     <string name="osd_subtitle_typeface_bold">Bold</string>
