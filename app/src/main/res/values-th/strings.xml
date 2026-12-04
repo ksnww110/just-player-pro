@@ -23,4 +23,22 @@
     <string name="pref_auto_pip">ซ้อนภาพอัตโนมัติ</string>
     <string name="pref_skip_silence">ข้ามความเงียบ</string>
     <string name="pref_framerate_matching">จับคู่อัตราเฟรมอัตโนมัติ</string>
+    <string name="pref_subtitle_font">แบบอักษรคำบรรยาย</string>
+    <string name="pref_subtitle_font_system">แบบอักษรเริ่มต้นของระบบ</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (ในตัว)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (ในตัว)</string>
+    <string name="pref_subtitle_font_imported">แบบอักษรกำหนดเองที่นำเข้า</string>
+    <string name="pref_subtitle_font_remove">ลบแบบอักษรที่นำเข้า</string>
+    <string name="pref_subtitle_font_remove_confirm">ต้องการลบแบบอักษรคำบรรยายที่นำเข้าหรือไม่</string>
+    <string name="pref_subtitle_font_folder">นำเข้าจากโฟลเดอร์ที่แชร์</string>
+    <string name="pref_subtitle_font_folder_summary">อนุญาตให้เข้าถึงโฟลเดอร์ที่มีไฟล์แบบอักษร</string>
+    <string name="pref_subtitle_font_folder_unavailable">ทีวีเครื่องนี้ไม่มีตัวเลือกโฟลเดอร์ของระบบ</string>
+    <string name="pref_subtitle_font_folder_empty">ไม่มีไฟล์แบบอักษรหรือโฟลเดอร์ที่นี่</string>
+    <string name="pref_subtitle_font_folder_up">โฟลเดอร์ระดับบน</string>
+    <string name="pref_subtitle_text_background">พื้นหลังข้อความคำบรรยาย</string>
+    <string name="pref_subtitle_window_background">พื้นหลังหน้าต่างคำบรรยาย</string>
+    <string name="pref_subtitle_background_transparent">โปร่งใสทั้งหมด</string>
+    <string name="pref_subtitle_background_translucent">สีดำกึ่งโปร่งใส</string>
+    <string name="pref_subtitle_background_opaque">สีดำทึบ</string>
+    <string name="pref_subtitle_background_original">รูปแบบของระบบหรือรูปแบบเดิมของคำบรรยาย</string>
 </resources>

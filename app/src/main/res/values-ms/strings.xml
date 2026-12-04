@@ -32,4 +32,22 @@
     <string name="button_open">Buka</string>
     <string name="button_crop">Saiz semula</string>
     <string name="pref_decoder_priority_prefer_device">Utamakan penyahkod peranti</string>
+    <string name="pref_subtitle_font">Fon sari kata</string>
+    <string name="pref_subtitle_font_system">Fon lalai sistem</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (terbina dalam)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (terbina dalam)</string>
+    <string name="pref_subtitle_font_imported">Fon tersuai yang diimport</string>
+    <string name="pref_subtitle_font_remove">Alih keluar fon yang diimport</string>
+    <string name="pref_subtitle_font_remove_confirm">Alih keluar fon sari kata yang diimport?</string>
+    <string name="pref_subtitle_font_folder">Import daripada folder kongsi</string>
+    <string name="pref_subtitle_font_folder_summary">Benarkan akses kepada folder yang mengandungi fail fon.</string>
+    <string name="pref_subtitle_font_folder_unavailable">TV ini tiada pemilih folder sistem.</string>
+    <string name="pref_subtitle_font_folder_empty">Tiada fail fon atau folder di sini.</string>
+    <string name="pref_subtitle_font_folder_up">Folder induk</string>
+    <string name="pref_subtitle_text_background">Latar belakang teks sari kata</string>
+    <string name="pref_subtitle_window_background">Latar belakang tetingkap sari kata</string>
+    <string name="pref_subtitle_background_transparent">Lutsinar sepenuhnya</string>
+    <string name="pref_subtitle_background_translucent">Hitam separa lutsinar</string>
+    <string name="pref_subtitle_background_opaque">Hitam legap</string>
+    <string name="pref_subtitle_background_original">Gaya sistem atau gaya asal sari kata</string>
 </resources>

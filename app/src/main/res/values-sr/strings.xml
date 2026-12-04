@@ -11,4 +11,22 @@
     <string name="video_orientation_sensor">Automatska rotacija</string>
     <string name="video_resize_crop">Iseci</string>
     <string name="shortcut_videos">Видео снимци</string>
+    <string name="pref_subtitle_font">Font titlova</string>
+    <string name="pref_subtitle_font_system">Podrazumevani sistemski font</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (ugrađen)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (ugrađen)</string>
+    <string name="pref_subtitle_font_imported">Uvezeni prilagođeni font</string>
+    <string name="pref_subtitle_font_remove">Ukloni uvezeni font</string>
+    <string name="pref_subtitle_font_remove_confirm">Ukloniti uvezeni font titlova?</string>
+    <string name="pref_subtitle_font_folder">Uvezi iz deljene fascikle</string>
+    <string name="pref_subtitle_font_folder_summary">Dozvolite pristup fascikli koja sadrži datoteke fontova.</string>
+    <string name="pref_subtitle_font_folder_unavailable">Ovaj televizor nema sistemski izbor fascikli.</string>
+    <string name="pref_subtitle_font_folder_empty">Ovde nema datoteka fontova niti fascikli.</string>
+    <string name="pref_subtitle_font_folder_up">Nadređena fascikla</string>
+    <string name="pref_subtitle_text_background">Pozadina teksta titlova</string>
+    <string name="pref_subtitle_window_background">Pozadina prozora titlova</string>
+    <string name="pref_subtitle_background_transparent">Potpuno providna</string>
+    <string name="pref_subtitle_background_translucent">Poluprovidna crna</string>
+    <string name="pref_subtitle_background_opaque">Neprovidna crna</string>
+    <string name="pref_subtitle_background_original">Stil sistema ili izvorni stil titlova</string>
 </resources>

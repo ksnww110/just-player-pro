@@ -34,5 +34,23 @@
     <string name="pref_language_track_device">ភាសាឧបករណ៍</string>
     <string name="pref_language_track_default">បុរេជម្រើស</string>
     <string name="pref_subtitle_header">ចំណងជើងរង</string>
+    <string name="pref_subtitle_font">ពុម្ពអក្សរចំណងជើងរង</string>
+    <string name="pref_subtitle_font_system">ពុម្ពអក្សរលំនាំដើមរបស់ប្រព័ន្ធ</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (មានស្រាប់)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (មានស្រាប់)</string>
+    <string name="pref_subtitle_font_imported">ពុម្ពអក្សរផ្ទាល់ខ្លួនដែលបាននាំចូល</string>
+    <string name="pref_subtitle_font_remove">លុបពុម្ពអក្សរដែលបាននាំចូល</string>
+    <string name="pref_subtitle_font_remove_confirm">លុបពុម្ពអក្សរចំណងជើងរងដែលបាននាំចូលឬ?</string>
+    <string name="pref_subtitle_font_folder">នាំចូលពីថតដែលបានចែករំលែក</string>
+    <string name="pref_subtitle_font_folder_summary">អនុញ្ញាតឱ្យចូលប្រើថតដែលមានឯកសារពុម្ពអក្សរ។</string>
+    <string name="pref_subtitle_font_folder_unavailable">ទូរទស្សន៍នេះមិនមានកម្មវិធីជ្រើសរើសថតរបស់ប្រព័ន្ធទេ។</string>
+    <string name="pref_subtitle_font_folder_empty">មិនមានឯកសារពុម្ពអក្សរ ឬថតនៅទីនេះទេ។</string>
+    <string name="pref_subtitle_font_folder_up">ថតមេ</string>
+    <string name="pref_subtitle_text_background">ផ្ទៃខាងក្រោយអត្ថបទចំណងជើងរង</string>
+    <string name="pref_subtitle_window_background">ផ្ទៃខាងក្រោយបង្អួចចំណងជើងរង</string>
+    <string name="pref_subtitle_background_transparent">ថ្លាទាំងស្រុង</string>
+    <string name="pref_subtitle_background_translucent">ខ្មៅពាក់កណ្ដាលថ្លា</string>
+    <string name="pref_subtitle_background_opaque">ខ្មៅស្រអាប់</string>
+    <string name="pref_subtitle_background_original">រចនាប័ទ្មប្រព័ន្ធ ឬរចនាប័ទ្មដើមរបស់ចំណងជើងរង</string>
     <string name="pref_repeat_toggle">ប៊ូតុងបិទបើកសាឡើងវិញ</string>
 </resources>

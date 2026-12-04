@@ -41,5 +41,23 @@
     <string name="pref_map_dv7_off">Reproduciraj UHD Blu-ray sadržaj koji sadrži Dolby Vision kakav je</string>
     <string name="pref_dangerous_warning">Mijenjanje opcija u ovoj kategoriji može prekinuti reprodukciju uobičajeno kompatibilnog sadržaja</string>
     <string name="pref_subtitle_header">Titl</string>
+    <string name="pref_subtitle_font">Font titlova</string>
+    <string name="pref_subtitle_font_system">Zadani font sustava</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (ugrađeni)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (ugrađeni)</string>
+    <string name="pref_subtitle_font_imported">Uvezeni prilagođeni font</string>
+    <string name="pref_subtitle_font_remove">Ukloni uvezeni font</string>
+    <string name="pref_subtitle_font_remove_confirm">Ukloniti uvezeni font titlova?</string>
+    <string name="pref_subtitle_font_folder">Uvezi iz zajedničke mape</string>
+    <string name="pref_subtitle_font_folder_summary">Dopusti pristup mapi koja sadrži datoteke fontova.</string>
+    <string name="pref_subtitle_font_folder_unavailable">Ovaj televizor nema sustavski birač mapa.</string>
+    <string name="pref_subtitle_font_folder_empty">Ovdje nema datoteka fontova ni mapa.</string>
+    <string name="pref_subtitle_font_folder_up">Nadređena mapa</string>
+    <string name="pref_subtitle_text_background">Pozadina teksta titlova</string>
+    <string name="pref_subtitle_window_background">Pozadina prozora titlova</string>
+    <string name="pref_subtitle_background_transparent">Potpuno prozirna</string>
+    <string name="pref_subtitle_background_translucent">Poluprozirna crna</string>
+    <string name="pref_subtitle_background_opaque">Neprozirna crna</string>
+    <string name="pref_subtitle_background_original">Stil sustava ili izvorni stil titlova</string>
     <string name="osd_subtitle_embedded_styles_title">Ugrađeni stilovi</string>
 </resources>

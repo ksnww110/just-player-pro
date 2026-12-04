@@ -4,4 +4,22 @@
     <string name="video_orientation_sensor">অটো-রোটেট</string>
     <string name="onboarding_open_title">চালানোর জন্য একটি ভিডিও বাছুন</string>
     <string name="delete_confirmation">মুছুন</string>
+    <string name="pref_subtitle_font">সাবটাইটেলের ফন্ট</string>
+    <string name="pref_subtitle_font_system">সিস্টেমের ডিফল্ট ফন্ট</string>
+    <string name="pref_subtitle_font_jiangxi">江西拙楷 (অন্তর্নির্মিত)</string>
+    <string name="pref_subtitle_font_wenming">猫啃网文明宋-H (অন্তর্নির্মিত)</string>
+    <string name="pref_subtitle_font_imported">আমদানি করা কাস্টম ফন্ট</string>
+    <string name="pref_subtitle_font_remove">আমদানি করা ফন্ট সরান</string>
+    <string name="pref_subtitle_font_remove_confirm">আমদানি করা সাবটাইটেল ফন্ট সরাবেন?</string>
+    <string name="pref_subtitle_font_folder">শেয়ার করা ফোল্ডার থেকে আমদানি করুন</string>
+    <string name="pref_subtitle_font_folder_summary">ফন্ট ফাইল আছে এমন একটি ফোল্ডারে প্রবেশের অনুমতি দিন।</string>
+    <string name="pref_subtitle_font_folder_unavailable">এই টিভিতে ফোল্ডার বেছে নেওয়ার সিস্টেম টুল নেই।</string>
+    <string name="pref_subtitle_font_folder_empty">এখানে কোনো ফন্ট ফাইল বা ফোল্ডার নেই।</string>
+    <string name="pref_subtitle_font_folder_up">উপরের ফোল্ডার</string>
+    <string name="pref_subtitle_text_background">সাবটাইটেল লেখার পটভূমি</string>
+    <string name="pref_subtitle_window_background">সাবটাইটেল উইন্ডোর পটভূমি</string>
+    <string name="pref_subtitle_background_transparent">পুরোপুরি স্বচ্ছ</string>
+    <string name="pref_subtitle_background_translucent">আধা-স্বচ্ছ কালো</string>
+    <string name="pref_subtitle_background_opaque">অস্বচ্ছ কালো</string>
+    <string name="pref_subtitle_background_original">সিস্টেমের বা সাবটাইটেলের মূল শৈলী</string>
 </resources>
