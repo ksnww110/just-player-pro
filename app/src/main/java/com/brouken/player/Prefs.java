@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.ui.AspectRatioFrameLayout;
 
+import com.brouken.player.osd.subtitle.SubtitleBackground;
 import com.brouken.player.osd.subtitle.SubtitleEdgeType;
 import com.brouken.player.osd.subtitle.SubtitleTypeface;
 
@@ -72,9 +73,12 @@ public class Prefs {
     static final String PREF_KEY_SUBTITLE_VERTICAL_POSITION = "subtitleVerticalPosition";
     static final String PREF_KEY_SUBTITLE_SIZE = "subtitleSize";
     static final String PREF_KEY_SUBTITLE_EDGE_TYPE = "subtitleEdgeType";
+    static final String PREF_KEY_SUBTITLE_FONT = "subtitleFont";
     static final String PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED = "subtitleCustomFontEnabled";
     static final String PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME = "subtitleCustomFontName";
     static final String PREF_KEY_SUBTITLE_COLOR = "subtitleColor";
+    static final String PREF_KEY_SUBTITLE_TEXT_BACKGROUND = "subtitleTextBackground";
+    static final String PREF_KEY_SUBTITLE_WINDOW_BACKGROUND = "subtitleWindowBackground";
     private static final String PREF_KEY_SUBTITLE_DELAY_MAP = "subtitleDelayMap";
     private static final String PREF_KEY_AUDIO_DELAY_MAP = "audioDelayMap";
     private static final String PREF_KEY_SPEED_MAP = "speedMap";
@@ -158,7 +162,7 @@ public class Prefs {
         loadPositions();
     }
 
-    private static <T extends Enum<T>> T valueOfEnum(@NonNull Class<T> clazz, @Nullable String name, @NonNull T defaultValue) {
+    static <T extends Enum<T>> T valueOfEnum(@NonNull Class<T> clazz, @Nullable String name, @NonNull T defaultValue) {
         if (name == null) return defaultValue;
         try {
             return Enum.valueOf(clazz, name);
@@ -1244,6 +1248,18 @@ public class Prefs {
     public static java.io.File subtitleCustomFontFile(final Context context) {
         return new java.io.File(new java.io.File(context.getFilesDir(), SUBTITLE_CUSTOM_FONT_DIR),
                 SUBTITLE_CUSTOM_FONT_FILE_NAME);
+    }
+
+    public SubtitleBackground subtitleTextBackground() {
+        return valueOfEnum(SubtitleBackground.class,
+                mSharedPreferences.getString(PREF_KEY_SUBTITLE_TEXT_BACKGROUND, null),
+                SubtitleBackground.TRANSPARENT);
+    }
+
+    public SubtitleBackground subtitleWindowBackground() {
+        return valueOfEnum(SubtitleBackground.class,
+                mSharedPreferences.getString(PREF_KEY_SUBTITLE_WINDOW_BACKGROUND, null),
+                SubtitleBackground.TRANSPARENT);
     }
 
     public void updateSubtitleStyleEmbedded(final boolean subtitleStyleEmbedded) {

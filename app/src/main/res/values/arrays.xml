@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string-array name="subtitle_background_entries">
+    <item>@string/pref_subtitle_background_transparent</item>
+    <item>@string/pref_subtitle_background_translucent</item>
+    <item>@string/pref_subtitle_background_opaque</item>
+    <item>@string/pref_subtitle_background_original</item>
+  </string-array>
+
+  <string-array name="subtitle_background_values" translatable="false">
+    <item>TRANSPARENT</item>
+    <item>TRANSLUCENT</item>
+    <item>OPAQUE</item>
+    <item>ORIGINAL</item>
+  </string-array>
+
   <string-array name="file_access_entries">
     <item>@string/pref_file_access_auto</item>
     <item>@string/pref_file_access_home</item>

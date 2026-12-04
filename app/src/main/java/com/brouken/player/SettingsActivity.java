@@ -1,15 +1,19 @@
 package com.brouken.player;
 
 import android.annotation.SuppressLint;
+import android.app.UiModeManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.provider.Settings;
+import android.system.ErrnoException;
+import android.system.Os;
 import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -21,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -363,15 +368,16 @@ public class SettingsActivity extends AppCompatActivity {
                 "otc"
         };
 
-        private SwitchPreferenceCompat customSubtitleFontSwitch;
+        private ListPreference subtitleFont;
         private Preference customSubtitleFontChoose;
+        private Preference customSubtitleFontRemove;
         private ActivityResultLauncher<String[]> customSubtitleFontPicker;
+        private ActivityResultLauncher<Uri> customSubtitleFontFolderPicker;
         private ActivityResultLauncher<Uri> subtitleFolderPicker;
         private ActivityResultLauncher<String> backupExportPicker;
         private ActivityResultLauncher<String[]> backupImportPicker;
         private java.util.Set<Backup.Part> pendingExportParts;
         private Preference subtitleFolderChoose;
-        private boolean pendingCustomFontFallbackPermission;
 
         @Override
         public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -379,6 +385,10 @@ public class SettingsActivity extends AppCompatActivity {
             customSubtitleFontPicker = registerForActivityResult(
                     new ActivityResultContracts.OpenDocument(),
                     this::handleCustomSubtitleFontPick
+            );
+            customSubtitleFontFolderPicker = registerForActivityResult(
+                    new ActivityResultContracts.OpenDocumentTree(),
+                    this::handleCustomSubtitleFontFolder
             );
             subtitleFolderPicker = registerForActivityResult(
                     new ActivityResultContracts.OpenDocumentTree(),
@@ -1293,27 +1303,7 @@ public class SettingsActivity extends AppCompatActivity {
                 subtitleLanguage.setEntryValues(codes.toArray(new String[0]));
             }
 
-            customSubtitleFontSwitch = findPreference(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED);
-            customSubtitleFontChoose = findPreference(PREF_KEY_CUSTOM_SUBTITLE_FONT_CHOOSE);
-
-            if (customSubtitleFontSwitch != null && customSubtitleFontChoose != null) {
-                customSubtitleFontChoose.setEnabled(customSubtitleFontSwitch.isChecked());
-                updateCustomSubtitleFontSummary();
-
-                customSubtitleFontSwitch.setOnPreferenceChangeListener((preference, newValue) -> {
-                    boolean enabled = (Boolean) newValue;
-                    customSubtitleFontChoose.setEnabled(enabled);
-                    return true;
-                });
-
-                customSubtitleFontChoose.setOnPreferenceClickListener(preference -> {
-                    if (getContext() == null) return true;
-                    if (customSubtitleFontPicker != null) {
-                        customSubtitleFontPicker.launch(CUSTOM_FONT_MIME_TYPES);
-                    }
-                    return true;
-                });
-            }
+            setUpSubtitleFontPreferences();
         }
 
         private void openSubPage(final androidx.fragment.app.Fragment page, final CharSequence title) {
@@ -1364,12 +1354,6 @@ public class SettingsActivity extends AppCompatActivity {
             markWhatIsSet();
             showRatingsOrder();
             com.brouken.player.tracking.TrackingSettings.show(this);
-            if (pendingCustomFontFallbackPermission) {
-                pendingCustomFontFallbackPermission = false;
-                if (!needsManageExternalStoragePermission()) {
-                    openCustomFontChooserFallback();
-                }
-            }
         }
 
         LinkedHashMap<String, String> getLanguages() {
@@ -1415,7 +1399,7 @@ public class SettingsActivity extends AppCompatActivity {
                     originalSummaryProviders.put(key, preference.getSummaryProvider());
                 }
 
-                preference.setEnabled(media3 && isNormallyEnabled(key));
+                preference.setEnabled(media3);
 
                 if (!media3) {
                     preference.setSummaryProvider(null);
@@ -1443,13 +1427,6 @@ public class SettingsActivity extends AppCompatActivity {
             preference.setSummaryProvider((Preference.SummaryProvider) provider);
         }
 
-
-        private boolean isNormallyEnabled(final String key) {
-            if ("subtitleCustomFontChoose".equals(key)) {
-                return customSubtitleFontSwitch != null && customSubtitleFontSwitch.isChecked();
-            }
-            return true;
-        }
 
         private void launchSubtitleFolderPicker() {
             try {
@@ -1489,170 +1466,254 @@ public class SettingsActivity extends AppCompatActivity {
                     : folder);
         }
 
-        private void handleCustomSubtitleFontPick(@Nullable android.net.Uri uri) {
-            if (uri == null) {
-                if (Utils.isTvBox(requireContext())) {
-                    openCustomFontChooserFallback();
-                }
+        private void setUpSubtitleFontPreferences() {
+            subtitleFont = findPreference(Prefs.PREF_KEY_SUBTITLE_FONT);
+            if (subtitleFont == null) {
                 return;
             }
-
-            File fontFile = prepareCustomFontDestination();
-            if (fontFile == null) {
-                showCustomFontError();
-                return;
+            customSubtitleFontChoose = findPreference(PREF_KEY_CUSTOM_SUBTITLE_FONT_CHOOSE);
+            customSubtitleFontRemove = findPreference("subtitleCustomFontRemove");
+            SubtitleFont[] fonts = SubtitleFont.values();
+            CharSequence[] entries = new CharSequence[fonts.length];
+            CharSequence[] values = new CharSequence[fonts.length];
+            for (int i = 0; i < fonts.length; i++) {
+                entries[i] = getString(fonts[i].label);
+                values[i] = fonts[i].name();
             }
+            subtitleFont.setEntries(entries);
+            subtitleFont.setEntryValues(values);
+            updateSubtitleFontPreferences();
 
-            if (!copyFontToFile(uri, fontFile)) {
-                showCustomFontError();
-                return;
-            }
-
-            String displayName = Utils.getFileName(requireContext(), uri, true);
-            persistCustomFont(fontFile, displayName);
-        }
-
-        private boolean copyFontToFile(android.net.Uri uri, File destination) {
-            try (InputStream inputStream = requireContext().getContentResolver().openInputStream(uri)) {
-                if (inputStream == null) {
+            subtitleFont.setOnPreferenceChangeListener((preference, value) -> {
+                SubtitleFont font = SubtitleFont.valueOf(value.toString());
+                if (font == SubtitleFont.IMPORTED && !Prefs.subtitleCustomFontFile(requireContext()).isFile()) {
+                    launchCustomFontPicker();
                     return false;
                 }
-                return copyFontToFile(inputStream, destination);
-            } catch (IOException | SecurityException e) {
-                Log.w(Utils.TAG, e);
-                return false;
-            }
-        }
+                SharedPreferences.Editor editor = getPreferenceManager().getSharedPreferences().edit();
+                font.writeTo(editor);
+                editor.apply();
+                return true;
+            });
+            customSubtitleFontChoose.setOnPreferenceClickListener(preference -> {
+                launchCustomFontPicker();
+                return true;
+            });
+            customSubtitleFontRemove.setOnPreferenceClickListener(preference -> {
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setMessage(R.string.pref_subtitle_font_remove_confirm)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> removeImportedSubtitleFont())
+                        .show();
+                return true;
+            });
 
-        private boolean copyFontToFile(File source, File destination) {
-            try (InputStream inputStream = new FileInputStream(source)) {
-                return copyFontToFile(inputStream, destination);
-            } catch (IOException e) {
-                Log.w(Utils.TAG, e);
-                return false;
-            }
-        }
-
-        private boolean copyFontToFile(InputStream inputStream, File destination) throws IOException {
-            try (OutputStream outputStream = new FileOutputStream(destination, false)) {
-                byte[] buffer = new byte[8192];
-                int read;
-                while ((read = inputStream.read(buffer)) != -1) {
-                    outputStream.write(buffer, 0, read);
+            Preference fontFolder = findPreference("subtitleCustomFontFolder");
+            fontFolder.setVisible(useTvFontChooser());
+            fontFolder.setOnPreferenceClickListener(preference -> {
+                try {
+                    customSubtitleFontFolderPicker.launch(null);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(requireContext(), R.string.pref_subtitle_font_folder_unavailable,
+                            Toast.LENGTH_LONG).show();
                 }
                 return true;
+            });
+        }
+
+        private boolean useTvFontChooser() {
+            PackageManager packages = requireContext().getPackageManager();
+            UiModeManager uiMode = requireContext().getSystemService(UiModeManager.class);
+            return Showcase.on(requireContext(), Showcase.PREF_TV)
+                    || packages.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                    || packages.hasSystemFeature(Utils.FEATURE_FIRE_TV)
+                    || (uiMode != null && uiMode.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION)
+                    || (!packages.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+                        && !packages.hasSystemFeature(PackageManager.FEATURE_TELEPHONY));
+        }
+
+        private void launchCustomFontPicker() {
+            if (useTvFontChooser()) {
+                openTvFontChooser();
+                return;
+            }
+            try {
+                customSubtitleFontPicker.launch(CUSTOM_FONT_MIME_TYPES);
+            } catch (ActivityNotFoundException e) {
+                showCustomFontError();
             }
         }
 
-        private boolean isTypefaceValid(File fontFile) {
+        private void openTvFontChooser() {
+            File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            ChooserDialog chooser = new ChooserDialog(requireActivity(), R.style.FileChooserStyle_Dark)
+                    .useGrantedStorageAccess()
+                    .withStartFile(downloads.getAbsolutePath())
+                    .withResources(R.string.pref_choose_custom_font, android.R.string.ok, android.R.string.cancel)
+                    .withFilter(false, false, CUSTOM_FONT_EXTENSIONS)
+                    .withChosenListener((path, file) -> {
+                        try (InputStream input = new FileInputStream(file)) {
+                            importSubtitleFont(input, file.getName());
+                        } catch (IOException | SecurityException e) {
+                            Log.w(Utils.TAG, e);
+                            showCustomFontError();
+                        }
+                    });
+            chooser.withOnBackPressedListener(dialog -> chooser.goBack()).show();
+        }
+
+        private void handleCustomSubtitleFontFolder(@Nullable Uri uri) {
+            if (uri == null) {
+                return;
+            }
             try {
-                Typeface typeface = Typeface.createFromFile(fontFile);
-                return typeface != null;
-            } catch (RuntimeException e) {
+                DocumentFile folder = DocumentFile.fromTreeUri(requireContext(), uri);
+                if (folder != null && folder.canRead()) {
+                    showAuthorizedFontFolder(folder);
+                    return;
+                }
+            } catch (IllegalArgumentException | SecurityException e) {
                 Log.w(Utils.TAG, e);
+            }
+            showCustomFontError();
+        }
+
+        private void showAuthorizedFontFolder(DocumentFile folder) {
+            List<DocumentFile> entries = new ArrayList<>();
+            for (DocumentFile child : folder.listFiles()) {
+                String name = child.getName();
+                if (name != null && (child.isDirectory()
+                        || (child.isFile() && isSubtitleFontFilename(name)))) {
+                    entries.add(child);
+                }
+            }
+            entries.sort(java.util.Comparator.comparing(DocumentFile::isFile)
+                    .thenComparing(DocumentFile::getName, String.CASE_INSENSITIVE_ORDER));
+            CharSequence[] names = new CharSequence[entries.size()];
+            for (int i = 0; i < entries.size(); i++) {
+                DocumentFile child = entries.get(i);
+                names[i] = child.getName() + (child.isDirectory() ? "/" : "");
+            }
+
+            androidx.appcompat.app.AlertDialog.Builder dialog =
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext()).setTitle(folder.getName());
+            if (entries.isEmpty()) {
+                dialog.setMessage(R.string.pref_subtitle_font_folder_empty);
+            } else {
+                dialog.setItems(names, (ignored, index) -> {
+                    DocumentFile child = entries.get(index);
+                    if (child.isDirectory()) {
+                        showAuthorizedFontFolder(child);
+                    } else {
+                        handleCustomSubtitleFontPick(child.getUri());
+                    }
+                });
+            }
+            dialog.setNegativeButton(android.R.string.cancel, null);
+            DocumentFile parent = folder.getParentFile();
+            if (parent != null) {
+                dialog.setNeutralButton(R.string.pref_subtitle_font_folder_up,
+                        (ignored, which) -> showAuthorizedFontFolder(parent));
+                dialog.setOnCancelListener(ignored -> showAuthorizedFontFolder(parent));
+            }
+            dialog.show();
+        }
+
+        private static boolean isSubtitleFontFilename(String name) {
+            int dot = name.lastIndexOf('.');
+            if (dot < 0) {
                 return false;
             }
-        }
-
-        @Nullable
-        private File prepareCustomFontDestination() {
-            File fontsDir = new File(requireContext().getFilesDir(), Prefs.SUBTITLE_CUSTOM_FONT_DIR);
-            if (!fontsDir.exists() && !fontsDir.mkdirs()) {
-                return null;
+            String extension = name.substring(dot + 1);
+            for (String allowed : CUSTOM_FONT_EXTENSIONS) {
+                if (allowed.equalsIgnoreCase(extension)) {
+                    return true;
+                }
             }
-            return new File(fontsDir, Prefs.SUBTITLE_CUSTOM_FONT_FILE_NAME);
+            return false;
         }
 
-        private void persistCustomFont(File fontFile, @Nullable String displayName) {
-            if (!isTypefaceValid(fontFile)) {
-                fontFile.delete();
+        private void handleCustomSubtitleFontPick(@Nullable Uri uri) {
+            if (uri == null) {
+                return;
+            }
+            try (InputStream input = requireContext().getContentResolver().openInputStream(uri)) {
+                String name = Utils.getFileName(requireContext(), uri, true);
+                importSubtitleFont(input, name);
+            } catch (IOException | SecurityException e) {
+                Log.w(Utils.TAG, e);
+                showCustomFontError();
+            }
+        }
+
+        private void importSubtitleFont(@Nullable InputStream input, @Nullable String name) throws IOException {
+            if (input == null) {
+                throw new IOException("Could not open font");
+            }
+            File destination = Prefs.subtitleCustomFontFile(requireContext());
+            File directory = destination.getParentFile();
+            if (!directory.isDirectory() && !directory.mkdirs() && !directory.isDirectory()) {
+                throw new IOException("Could not create the private font directory");
+            }
+            File staged = File.createTempFile("subtitle-font-", ".tmp", directory);
+            try {
+                try (OutputStream output = new FileOutputStream(staged)) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, read);
+                    }
+                }
+                if (SubtitleUtils.loadImportedSubtitleTypeface(staged) == null) {
+                    throw new IOException("Unsupported or invalid font");
+                }
+                Os.rename(staged.getAbsolutePath(), destination.getAbsolutePath());
+            } catch (ErrnoException e) {
+                throw new IOException("Could not replace the imported font", e);
+            } finally {
+                if (staged.exists()) {
+                    staged.delete();
+                }
+            }
+
+            SharedPreferences.Editor editor = getPreferenceManager().getSharedPreferences().edit();
+            SubtitleFont.IMPORTED.writeTo(editor);
+            editor.putString(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME,
+                    name == null || name.trim().isEmpty() ? destination.getName() : name);
+            editor.apply();
+            updateSubtitleFontPreferences();
+        }
+
+        private void removeImportedSubtitleFont() {
+            File font = Prefs.subtitleCustomFontFile(requireContext());
+            if (font.exists() && !font.delete()) {
                 showCustomFontError();
                 return;
             }
-            if (displayName == null || displayName.trim().isEmpty()) {
-                displayName = fontFile.getName();
+            SharedPreferences preferences = getPreferenceManager().getSharedPreferences();
+            SharedPreferences.Editor editor = preferences.edit();
+            if (SubtitleFont.selected(preferences) == SubtitleFont.IMPORTED) {
+                SubtitleFont.SYSTEM.writeTo(editor);
             }
-
-            getPreferenceManager().getSharedPreferences()
-                    .edit()
-                    .putString(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME, displayName)
-                    .apply();
-
-            updateCustomSubtitleFontSummary();
+            editor.remove(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME).apply();
+            updateSubtitleFontPreferences();
         }
 
-        private void updateCustomSubtitleFontSummary() {
-            if (customSubtitleFontChoose == null) {
+        private void updateSubtitleFontPreferences() {
+            if (subtitleFont == null) {
                 return;
             }
-            String fontName = getPreferenceManager().getSharedPreferences()
-                    .getString(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME, null);
-            if (fontName == null || fontName.trim().isEmpty()) {
-                customSubtitleFontChoose.setSummary(R.string.pref_custom_subtitle_font_not_set);
-            } else {
-                customSubtitleFontChoose.setSummary(fontName);
-            }
+            SharedPreferences preferences = getPreferenceManager().getSharedPreferences();
+            subtitleFont.setValue(SubtitleFont.selected(preferences).name());
+            boolean hasImport = Prefs.subtitleCustomFontFile(requireContext()).isFile();
+            String fontName = preferences.getString(Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME, null);
+            customSubtitleFontChoose.setSummary(hasImport && fontName != null
+                    ? fontName : getString(R.string.pref_custom_subtitle_font_not_set));
+            customSubtitleFontRemove.setEnabled(hasImport);
         }
 
         private void showCustomFontError() {
-            if (getContext() == null) {
-                return;
-            }
             Toast.makeText(requireContext(), R.string.pref_custom_subtitle_font_failed, Toast.LENGTH_SHORT).show();
-        }
-
-        private boolean needsManageExternalStoragePermission() {
-            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager();
-        }
-
-        private void requestManageExternalStoragePermission() {
-            if (getContext() == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                return;
-            }
-            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-            intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-            if (intent.resolveActivity(requireContext().getPackageManager()) == null) {
-                intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-            }
-            startActivity(intent);
-        }
-
-        private void openCustomFontChooserFallback() {
-            if (getActivity() == null) {
-                return;
-            }
-            if (needsManageExternalStoragePermission()) {
-                pendingCustomFontFallbackPermission = true;
-                requestManageExternalStoragePermission();
-                return;
-            }
-            String startPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();
-            ChooserDialog chooserDialog = new ChooserDialog(requireActivity(), R.style.FileChooserStyle_Dark)
-                    .withStartFile(startPath)
-                    .withFilter(false, false, CUSTOM_FONT_EXTENSIONS)
-                    .withChosenListener((path, pathFile) -> {
-                        if (pathFile == null || !pathFile.isFile()) {
-                            showCustomFontError();
-                            return;
-                        }
-                        File fontFile = prepareCustomFontDestination();
-                        if (fontFile == null) {
-                            showCustomFontError();
-                            return;
-                        }
-                        if (!copyFontToFile(pathFile, fontFile)) {
-                            showCustomFontError();
-                            return;
-                        }
-                        persistCustomFont(fontFile, pathFile.getName());
-                    })
-                    .withOnCancelListener(dialog -> dialog.cancel());
-
-            chooserDialog
-                    .withOnBackPressedListener(dialog -> chooserDialog.goBack())
-                    .withOnLastBackPressedListener(dialog -> dialog.cancel());
-
-            chooserDialog.build().show();
         }
     }
 }

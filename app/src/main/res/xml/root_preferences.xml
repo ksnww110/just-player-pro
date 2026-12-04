@@ -363,16 +363,41 @@
             app:title="@string/subtitle_color_title"
             app:useSimpleSummaryProvider="true" />
 
-        <SwitchPreferenceCompat
-            app:key="subtitleCustomFontEnabled"
-            app:defaultValue="false"
-            app:title="@string/pref_custom_subtitle_font" />
+        <ListPreference
+            app:key="subtitleTextBackground"
+            app:defaultValue="TRANSPARENT"
+            app:entries="@array/subtitle_background_entries"
+            app:entryValues="@array/subtitle_background_values"
+            app:title="@string/pref_subtitle_text_background"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:key="subtitleWindowBackground"
+            app:defaultValue="TRANSPARENT"
+            app:entries="@array/subtitle_background_entries"
+            app:entryValues="@array/subtitle_background_values"
+            app:title="@string/pref_subtitle_window_background"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:key="subtitleFont"
+            app:persistent="false"
+            app:title="@string/pref_subtitle_font"
+            app:useSimpleSummaryProvider="true" />
 
         <Preference
             app:key="subtitleCustomFontChoose"
-            app:enabled="false"
             app:summary="@string/pref_custom_subtitle_font_not_set"
             app:title="@string/pref_choose_custom_font" />
+
+        <Preference
+            app:key="subtitleCustomFontFolder"
+            app:title="@string/pref_subtitle_font_folder"
+            app:summary="@string/pref_subtitle_font_folder_summary" />
+
+        <Preference
+            app:key="subtitleCustomFontRemove"
+            app:title="@string/pref_subtitle_font_remove" />
 
         <Preference
             app:key="subtitleFolderChoose"

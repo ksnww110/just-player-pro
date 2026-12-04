@@ -20,6 +20,10 @@ local.properties
 # Built APKs staged for a release.
 /release-apks/
 
+# User-supplied subtitle fonts used for local APK builds.
+/江西拙楷.ttf
+/猫啃网文明宋-H.ttf
+
 # Release signing. The keystore and its passwords never go in the repository;
 # losing them means no user can ever install an update over this build.
 /keystore/

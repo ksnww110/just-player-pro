@@ -7935,9 +7935,12 @@ public class PlayerActivity extends Activity {
             case Prefs.PREF_KEY_SUBTITLE_EDGE_TYPE:
             case Prefs.PREF_KEY_SUBTITLE_TYPEFACE:
             case Prefs.PREF_KEY_SUBTITLE_STYLE_EMBEDDED:
+            case Prefs.PREF_KEY_SUBTITLE_FONT:
             case Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_ENABLED:
             case Prefs.PREF_KEY_SUBTITLE_CUSTOM_FONT_NAME:
             case Prefs.PREF_KEY_SUBTITLE_COLOR:
+            case Prefs.PREF_KEY_SUBTITLE_TEXT_BACKGROUND:
+            case Prefs.PREF_KEY_SUBTITLE_WINDOW_BACKGROUND:
                 updateSubtitleStyle(PlayerActivity.this);
                 break;
             default:

@@ -21,6 +21,7 @@ import com.brouken.player.CustomPlayerView;
 import com.brouken.player.Prefs;
 import com.brouken.player.SubtitleColors;
 import com.brouken.player.SubtitleUtils;
+import com.brouken.player.osd.subtitle.SubtitleBackground;
 import com.brouken.player.subtitle.CueModifier;
 
 public final class Media3EngineUi implements EngineUi {
@@ -54,17 +55,19 @@ public final class Media3EngineUi implements EngineUi {
         final CaptioningManager.CaptionStyle userStyle = captioningManager.getUserStyle();
         final CaptionStyleCompat userStyleCompat = CaptionStyleCompat.createFromCaptionStyle(userStyle);
         final int edgeColor = userStyle.hasEdgeColor() ? userStyleCompat.edgeColor : Color.BLACK;
-        final Typeface customTypeface = SubtitleUtils.loadCustomSubtitleTypeface(context, prefs);
-        final Typeface typeface = SubtitleUtils.getSubtitleTypeface(prefs.subtitleTypeface,
-                userStyleCompat, customTypeface);
+        final Typeface typeface = SubtitleUtils.getSubtitleTypeface(context, prefs, userStyleCompat);
         // file colours are spans over this, so embedded styles still win
         final int foreground = !SubtitleColors.isDefault(prefs.subtitleColor)
                 ? SubtitleColors.argb(prefs.subtitleColor)
                 : userStyle.hasForegroundColor() ? userStyleCompat.foregroundColor : Color.WHITE;
+        final SubtitleBackground textBackground = prefs.subtitleTextBackground();
+        final SubtitleBackground windowBackground = prefs.subtitleWindowBackground();
         final CaptionStyleCompat captionStyle = new CaptionStyleCompat(
                 foreground,
-                userStyle.hasBackgroundColor() ? userStyleCompat.backgroundColor : Color.TRANSPARENT,
-                userStyle.hasWindowColor() ? userStyleCompat.windowColor : Color.TRANSPARENT,
+                textBackground.resolve(userStyle.hasBackgroundColor()
+                        ? userStyleCompat.backgroundColor : Color.TRANSPARENT),
+                windowBackground.resolve(userStyle.hasWindowColor()
+                        ? userStyleCompat.windowColor : Color.TRANSPARENT),
                 SubtitleUtils.getSubtitleEdgeType(prefs.subtitleEdgeType, userStyle),
                 edgeColor,
                 typeface);
@@ -80,6 +83,8 @@ public final class Media3EngineUi implements EngineUi {
         cueModifier.setShadowColor(edgeColor);
         cueModifier.setVerticalPosition(prefs.subtitleVerticalPosition);
         cueModifier.setEmbeddedStyles(prefs.subtitleStyleEmbedded);
+        cueModifier.setBackgroundOverrides(textBackground != SubtitleBackground.ORIGINAL,
+                windowBackground != SubtitleBackground.ORIGINAL);
         refreshCues(subtitleView);
     }
 

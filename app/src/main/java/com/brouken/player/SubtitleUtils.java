@@ -457,12 +457,35 @@ public class SubtitleUtils {
         }
     }
 
+    private static final java.util.Map<String, Typeface> BUILT_IN_FONTS = new java.util.HashMap<>();
+
     @Nullable
-    public static Typeface loadCustomSubtitleTypeface(Context context, Prefs prefs) {
-        if (!prefs.subtitleCustomFontEnabled) return null;
-        File fontFile = new File(new File(context.getFilesDir(), Prefs.SUBTITLE_CUSTOM_FONT_DIR), Prefs.SUBTITLE_CUSTOM_FONT_FILE_NAME);
+    static synchronized Typeface loadBuiltInSubtitleTypeface(Context context, String assetPath) {
+        if (BUILT_IN_FONTS.containsKey(assetPath)) {
+            return BUILT_IN_FONTS.get(assetPath);
+        }
+        Typeface typeface = null;
+        try {
+            // Android's asset typeface uses the default font chain for missing glyphs.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                typeface = new Typeface.Builder(context.getAssets(), assetPath).build();
+            } else {
+                typeface = Typeface.createFromAsset(context.getAssets(), assetPath);
+            }
+        } catch (RuntimeException e) {
+            Log.w(Utils.TAG, "Unable to load subtitle font asset " + assetPath, e);
+        }
+        BUILT_IN_FONTS.put(assetPath, typeface);
+        return typeface;
+    }
+
+    @Nullable
+    static Typeface loadImportedSubtitleTypeface(File fontFile) {
         if (!fontFile.exists()) return null;
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                return new Typeface.Builder(fontFile).build();
+            }
             return Typeface.createFromFile(fontFile);
         } catch (RuntimeException e) {
             Log.w(Utils.TAG, e);
@@ -471,11 +494,21 @@ public class SubtitleUtils {
     }
 
     @SuppressLint("InlinedApi")
-    public static Typeface getSubtitleTypeface(SubtitleTypeface subtitleTypeface, CaptionStyleCompat userCaptionStyle, @Nullable Typeface customTypeface) {
+    public static Typeface getSubtitleTypeface(Context context, Prefs prefs, CaptionStyleCompat userCaptionStyle) {
+        SubtitleFont font = SubtitleFont.selected(prefs.mSharedPreferences);
+        Typeface customTypeface = null;
+        if (font.assetPath != null) {
+            customTypeface = loadBuiltInSubtitleTypeface(context, font.assetPath);
+        } else if (font == SubtitleFont.IMPORTED) {
+            customTypeface = loadImportedSubtitleTypeface(Prefs.subtitleCustomFontFile(context));
+        }
         Typeface userTypeface = customTypeface != null ? customTypeface :
                 (userCaptionStyle.typeface != null ? userCaptionStyle.typeface : Typeface.DEFAULT);
-        switch (subtitleTypeface) {
+        switch (prefs.subtitleTypeface) {
             case Regular:
+                if (font.assetPath != null && customTypeface != null) {
+                    return customTypeface;
+                }
                 return Typeface.create(userTypeface, Typeface.NORMAL);
             case Medium:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -486,7 +519,7 @@ public class SubtitleUtils {
             case Bold:
                 return Typeface.create(userTypeface, Typeface.BOLD);
             default:
-                throw new IllegalArgumentException("Unknown subtitleTypeface: " + subtitleTypeface);
+                throw new IllegalArgumentException("Unknown subtitleTypeface: " + prefs.subtitleTypeface);
         }
     }
 }

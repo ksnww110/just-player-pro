@@ -229,6 +229,12 @@ public class ChooserDialog implements AdapterView.OnItemClickListener, DialogInt
         return this;
     }
 
+    /** Browse files already readable by the app without requesting storage permissions. */
+    public ChooserDialog useGrantedStorageAccess() {
+        this._useGrantedStorageAccess = true;
+        return this;
+    }
+
     public ChooserDialog withOptionResources(@StringRes int createDirRes, @StringRes int deleteRes,
         @StringRes int newFolderCancelRes, @StringRes int newFolderOkRes) {
         this._createDirRes = createDirRes;
@@ -534,7 +540,7 @@ public class ChooserDialog implements AdapterView.OnItemClickListener, DialogInt
             build();
         }
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || (_useGrantedStorageAccess && !_enableOptions)) {
             showDialog();
             return this;
         }
@@ -723,8 +729,9 @@ public class ChooserDialog implements AdapterView.OnItemClickListener, DialogInt
             }
         }
         boolean displayPath = false;
-        if (_entries.isEmpty() /*&& _currentDir.getParentFile() != null && _currentDir.getParentFile().canRead()*/) {
-            _entries.add(new RootFile(_currentDir.getParentFile().getAbsolutePath(), ".."));
+        File parent = _currentDir.getParentFile();
+        if (_entries.isEmpty() && parent != null) {
+            _entries.add(new RootFile(parent.getAbsolutePath(), ".."));
             displayPath = true;
         }
 
@@ -946,6 +953,7 @@ public class ChooserDialog implements AdapterView.OnItemClickListener, DialogInt
     private DialogInterface.OnDismissListener _onDismissListener;
     private boolean _disableTitle;
     boolean _enableOptions;
+    private boolean _useGrantedStorageAccess;
     private boolean _followDir;
     private boolean _displayPath = true;
     TextView _pathView;

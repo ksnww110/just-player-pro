@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.graphics.fonts.FontStyle;
 import android.os.Build;
 import android.text.SpannableString;
+import android.text.style.BackgroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
 import android.util.DisplayMetrics;
@@ -40,9 +41,16 @@ public class CueModifier {
 
     // off works like mpv's "strip": every line at the bottom middle, wherever the file put it
     private boolean embeddedStyles = true;
+    private boolean overrideTextBackground;
+    private boolean overrideWindowBackground;
 
     public void setEmbeddedStyles(final boolean embedded) {
         embeddedStyles = embedded;
+    }
+
+    public void setBackgroundOverrides(final boolean textBackground, final boolean windowBackground) {
+        overrideTextBackground = textBackground;
+        overrideWindowBackground = windowBackground;
     }
 
     // extra room under the subtitles, as a share of the picture
@@ -102,20 +110,26 @@ public class CueModifier {
     }
 
     private Cue modifyCue(Cue cue) {
-        SpannableString spannableString;
         if (cue.text == null) {
             return cue;
-        } else if (cue.text instanceof SpannableString) {
-            spannableString = (SpannableString) cue.text;
-        } else {
-            spannableString = SpannableString.valueOf(cue.text);
         }
 
+        // Keep the player's original spans intact so switching back can restore them.
+        SpannableString spannableString = new SpannableString(cue.text);
+        if (overrideTextBackground) {
+            for (BackgroundColorSpan span : spannableString.getSpans(
+                    0, spannableString.length(), BackgroundColorSpan.class)) {
+                spannableString.removeSpan(span);
+            }
+        }
         addTextPaintModifier(spannableString);
         modifyItalicTypeface(spannableString);
         addShadow(spannableString);
 
         final Cue.Builder builder = cue.buildUpon().setText(spannableString);
+        if (overrideWindowBackground) {
+            builder.clearWindowColor();
+        }
         placeAtBottom(cue, builder);
         return builder.build();
     }
